@@ -55,6 +55,7 @@ export function SiteHeader({ site }: { site: SiteContent['site'] }) {
       </button>
       <nav className={menu ? 'navlinks open' : 'navlinks'}>
         <a href="/#products" onClick={close}>Products</a>
+        <a href="/games" onClick={close}>Games</a>
         <a href="/docs" onClick={close}>Docs</a>
         <a href="/about" onClick={close}>About</a>
         <a href="/contact" onClick={close}>Contact</a>
@@ -110,6 +111,7 @@ export function SiteFooter({ content }: { content: SiteContent }) {
         <div className="footer-col">
           <b>Products</b>
           {available.map((p) => <a key={p.slug} href={`/${p.slug}`}>{p.name}</a>)}
+          <a href="/games">RanEddie Games</a>
           <a href="/#products">All products</a>
         </div>
         {others.length > 0 && (
