@@ -72,3 +72,6 @@ export function searchDocs(docs: DocPage[], query: string, limit = 10): DocLink[
     .slice(0, limit)
     .map(([, d]) => toLink(d));
 }
+
+/** Studio edits the full docs list; storage keeps only what changed. */
+export const forStudio = (c: SiteContent): SiteContent => ({ ...c, docs: allDocs(c), docsRemoved: [] });

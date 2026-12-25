@@ -37,14 +37,14 @@ export function Featured({ games }: { games: Game[] }) {
       onBlur={() => (hold.current = false)}
     >
       <div className="gs-feat-bg" aria-hidden>
-        {games.map((g, n) => <img key={g.slug} src={g.hero} alt="" className={n === i ? 'on' : ''} />)}
+        {games.map((g, n) => g.hero && <img key={g.slug} src={g.hero} alt="" className={n === i ? 'on' : ''} />)}
       </div>
       <div className="gs-wrap">
         <div className="gs-stage">
           {games.map((g, n) => (
             <div key={g.slug} className={n === i ? 'gs-slide on' : 'gs-slide'} aria-hidden={n !== i} inert={n !== i}>
               <a href={`/games/${g.slug}`} className="gs-slide-art" tabIndex={-1} aria-hidden>
-                <img src={g.hero} alt="" fetchPriority={n === 0 ? 'high' : 'low'} />
+                {g.hero && <img src={g.hero} alt="" fetchPriority={n === 0 ? 'high' : 'low'} />}
                 {n === i && shot && <img key={shot} src={shot} alt="" className="gs-peek" />}
               </a>
               <div className="gs-slide-info">

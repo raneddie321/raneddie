@@ -2,27 +2,33 @@ import { notFound } from 'next/navigation';
 import { ArrowUpRight, TriangleAlert } from 'lucide-react';
 import { GameCard } from '@/components/games/game-card';
 import { Gallery } from '@/components/games/gallery';
-import { GAMES, GAMES_DEVELOPER, getGame } from '@/lib/games';
+import { getContent } from '@/lib/content-store';
+import { GAMES_DEVELOPER } from '@/lib/games';
+import { absolute } from '@/lib/links';
 import { JsonLd, pageMeta } from '@/lib/seo';
 
 /* eslint-disable @next/next/no-img-element */
 
-export const dynamicParams = false;
-export const generateStaticParams = () => GAMES.map((g) => ({ slug: g.slug }));
+export const revalidate = 600;
+export const generateStaticParams = async () => (await getContent()).games.map((g) => ({ slug: g.slug }));
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props) {
-  const g = getGame((await params).slug);
+  const { slug } = await params;
+  const g = (await getContent()).games.find((x) => x.slug === slug);
   if (!g) return {};
-  return pageMeta({ title: `${g.name} | RanEddie Games`, description: g.summary, path: `/games/${g.slug}`, image: `/games/${g.slug}/og.jpg` });
+  return pageMeta({ title: `${g.name} | RanEddie Games`, description: g.summary, path: `/games/${g.slug}`, // Built-in games have a ready-made share picture next to their hero image.
+    image: g.hero.replace(/^(\/games\/[^/]+)\/hero\.jpg$/, '$1/og.jpg') || '/games/og.jpg' });
 }
 
 export default async function GamePage({ params }: Props) {
-  const g = getGame((await params).slug);
+  const { slug } = await params;
+  const { games } = await getContent();
+  const g = games.find((x) => x.slug === slug);
   if (!g) notFound();
   const out = g.status === 'released';
-  const more = GAMES.filter((x) => x.slug !== g.slug).slice(0, 4);
+  const more = games.filter((x) => x.slug !== g.slug).slice(0, 4);
   const facts = [
     { label: 'Genre', value: g.genre },
     { label: 'Platform', value: g.platform },
@@ -41,7 +47,7 @@ export default async function GamePage({ params }: Props) {
             name: g.name,
             url,
             description: g.summary,
-            image: `https://raneddie.com${g.hero}`,
+            image: absolute(g.hero),
             genre: g.genre,
             gamePlatform: g.platform,
             operatingSystem: g.platform,
@@ -51,7 +57,7 @@ export default async function GamePage({ params }: Props) {
           }}
         />
       )}
-      <div className="gs-page-bg" aria-hidden><img src={g.hero} alt="" /></div>
+      {g.hero && <div className="gs-page-bg" aria-hidden><img src={g.hero} alt="" /></div>}
       <div className="gs-wrap">
         <header className="gs-title">
           <h1>{g.name}</h1>
@@ -74,7 +80,7 @@ export default async function GamePage({ params }: Props) {
           {g.store ? (
             <a className="gs-btn big" href={g.store.href} target="_blank" rel="noopener noreferrer">{g.store.label} <ArrowUpRight size={19} /></a>
           ) : out ? (
-            <span className="gs-soon">{g.storeNote}</span>
+            g.storeNote && <span className="gs-soon">{g.storeNote}</span>
           ) : (
             <a className="gs-btn big" href="https://www.youtube.com/@raneddie_inc" target="_blank" rel="noopener noreferrer">Follow on YouTube <ArrowUpRight size={19} /></a>
           )}

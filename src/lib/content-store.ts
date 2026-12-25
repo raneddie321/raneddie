@@ -1,109 +1,71 @@
 /**
- * Server-only: reads and saves the site content.
+ * Server-only: reads and saves the site content, uploaded images and contact messages (Postgres, see db.ts).
  *
- * Production: Vercel Blob (BLOB_READ_WRITE_TOKEN is added by Vercel when the Blob store is
- * connected to the project). Every save is a new file `content/site-<timestamp>.json`, so the
- * admin panel can show history and restore older versions.
- * Local development without a token: a JSON file in .data/ (never used on Vercel).
+ * Visitors never touch the database: content is cached until someone publishes, and images are cached
+ * by the CDN for a year. Publishing and visiting as much as you like stays far inside the free limits.
  */
+import { randomBytes } from 'node:crypto';
 import { unstable_cache, revalidatePath, revalidateTag } from 'next/cache';
-import { del, list, put } from '@vercel/blob';
-import { promises as fs } from 'node:fs';
-import path from 'node:path';
 import { CONTENT_SCHEMA, DEFAULT_CONTENT, withDefaults, type SiteContent } from './content';
+import { hasDatabase, sql } from './db';
 
-const PREFIX = 'content/site-';
-const KEEP_VERSIONS = 40;
-const LOCAL_DIR = path.join(process.cwd(), '.data');
+const KEEP_VERSIONS = 200;
 
-export const hasBlob = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
-const useLocal = () => !hasBlob() && process.env.NODE_ENV !== 'production' && !process.env.VERCEL;
+export type Version = { id: string; savedAt: number; size: number };
+export class ConflictError extends Error {}
 
-export type Version = { id: string; savedAt: number; url: string; size: number };
-
-async function listVersions(): Promise<Version[]> {
-  if (useLocal()) {
-    const files = await fs.readdir(LOCAL_DIR).catch(() => [] as string[]);
-    return files
-      .filter((f) => f.startsWith('site-') && f.endsWith('.json'))
-      .map((f) => ({ id: f, savedAt: Number(f.slice(5, -5)), url: path.join(LOCAL_DIR, f), size: 0 }))
-      .sort((a, b) => b.savedAt - a.savedAt);
-  }
-  if (!hasBlob()) return [];
-  const out: Version[] = [];
-  let cursor: string | undefined;
-  do {
-    const page = await list({ prefix: PREFIX, cursor, limit: 1000 });
-    for (const b of page.blobs) {
-      const savedAt = Number(b.pathname.slice(PREFIX.length).replace(/\.json$/, ''));
-      if (Number.isFinite(savedAt)) out.push({ id: b.pathname, savedAt, url: b.url, size: b.size });
-    }
-    cursor = page.hasMore ? page.cursor : undefined;
-  } while (cursor);
-  return out.sort((a, b) => b.savedAt - a.savedAt);
+async function readLatest(): Promise<{ id: string; content: SiteContent } | null> {
+  const [row] = await sql<{ id: string; content: Partial<SiteContent> }>('select id, content from site_versions order by id desc limit 1');
+  return row ? { id: row.id, content: withDefaults(row.content) } : null;
 }
 
-async function readVersion(v: Version): Promise<SiteContent> {
-  if (useLocal()) return withDefaults(JSON.parse(await fs.readFile(v.url, 'utf8')));
-  // Each version has its own URL and never changes, so it is safe to cache.
-  const res = await fetch(v.url, { cache: 'force-cache' });
-  if (!res.ok) throw new Error(`Could not read content (${res.status})`);
-  return withDefaults(await res.json());
-}
+// Keyed per deployment so new defaults (products, docs) show up right after a deploy.
+const CACHE_KEY = ['site-content-db', String(CONTENT_SCHEMA), process.env.VERCEL_DEPLOYMENT_ID ?? process.env.VERCEL_GIT_COMMIT_SHA ?? 'local'];
+// No time limit: publishing clears it. A failed read throws, so an outage is never cached.
+const cached = unstable_cache(async () => (await readLatest())?.content ?? null, CACHE_KEY, { tags: ['site-content'], revalidate: false });
 
-/** Latest saved content, or the defaults when nothing was saved yet (or storage is unreachable). */
-async function loadLatest(): Promise<SiteContent> {
+/** What visitors see: the latest published content, or the built-in defaults. */
+export async function getContent(): Promise<SiteContent> {
+  if (!hasDatabase()) return DEFAULT_CONTENT;
   try {
-    const [latest] = await listVersions();
-    return latest ? await readVersion(latest) : DEFAULT_CONTENT;
+    return (await cached()) ?? DEFAULT_CONTENT;
   } catch (error) {
     console.error('[content] falling back to defaults:', error);
     return DEFAULT_CONTENT;
   }
 }
 
-/** Cached for every visitor; saving from the admin clears the cache right away. */
-// Keyed per deployment so new defaults (products, docs) show up right after a deploy.
-const CACHE_KEY = ['site-content', String(CONTENT_SCHEMA), process.env.VERCEL_DEPLOYMENT_ID ?? process.env.VERCEL_GIT_COMMIT_SHA ?? 'local'];
-export const getContent = unstable_cache(loadLatest, CACHE_KEY, { tags: ['site-content'], revalidate: 600 });
-
-/** Uncached read for the admin panel. */
-export const getContentFresh = loadLatest;
-
-export async function getHistory() {
-  return (await listVersions()).map(({ id, savedAt, size }) => ({ id, savedAt, size }));
+/** Uncached read for the Studio. Throws when the database can't be read, so nobody edits the wrong content. */
+export async function getContentFresh(): Promise<{ content: SiteContent; version: string }> {
+  if (!hasDatabase()) return { content: DEFAULT_CONTENT, version: '0' };
+  const latest = await readLatest();
+  return { content: latest?.content ?? DEFAULT_CONTENT, version: latest?.id ?? '0' };
 }
 
-export async function saveContent(content: SiteContent) {
-  const savedAt = Date.now();
-  const body = JSON.stringify(content, null, 2);
-  if (useLocal()) {
-    await fs.mkdir(LOCAL_DIR, { recursive: true });
-    await fs.writeFile(path.join(LOCAL_DIR, `site-${savedAt}.json`), body);
-  } else {
-    if (!hasBlob()) throw new Error('Storage is not connected (BLOB_READ_WRITE_TOKEN is missing).');
-    await put(`${PREFIX}${savedAt}.json`, body, {
-      access: 'public',
-      contentType: 'application/json',
-      addRandomSuffix: false,
-      cacheControlMaxAge: 31536000,
-    });
-  }
-  // Trim old versions
-  const versions = await listVersions();
-  const old = versions.slice(KEEP_VERSIONS);
-  if (old.length) {
-    if (useLocal()) await Promise.all(old.map((v) => fs.unlink(v.url).catch(() => undefined)));
-    else await del(old.map((v) => v.url)).catch(() => undefined);
-  }
+export async function getHistory(): Promise<Version[]> {
+  if (!hasDatabase()) return [];
+  const rows = await sql<{ id: string; saved_at: Date; size: number }>('select id, saved_at, pg_column_size(content) as size from site_versions order by id desc');
+  return rows.map((r) => ({ id: r.id, savedAt: r.saved_at.getTime(), size: r.size }));
+}
+
+/** Saves a new version. `base` is the version being edited: if someone else published since, nothing is overwritten. */
+export async function saveContent(content: SiteContent, base?: string): Promise<string> {
+  const [row] = await sql<{ id: string }>(
+    `insert into site_versions (content)
+     select $1::jsonb where $2::bigint is null or $2::bigint = coalesce((select max(id) from site_versions), 0)
+     returning id`,
+    [JSON.stringify(content), base ?? null],
+  );
+  if (!row) throw new ConflictError('Someone else published while you were editing. Reload to get the latest version, then make your change again.');
+  await sql('delete from site_versions where id not in (select id from site_versions order by id desc limit $1)', [KEEP_VERSIONS]);
   publish();
-  return savedAt;
+  return row.id;
 }
 
 export async function restoreVersion(id: string) {
-  const v = (await listVersions()).find((x) => x.id === id);
-  if (!v) throw new Error('That version no longer exists.');
-  return saveContent(await readVersion(v));
+  const [row] = /^\d+$/.test(id) ? await sql<{ content: Partial<SiteContent> }>('select content from site_versions where id = $1', [id]) : [];
+  if (!row) throw new Error('That version no longer exists.');
+  return saveContent(withDefaults(row.content));
 }
 
 /** Refresh every page that shows content. */
@@ -112,72 +74,58 @@ export function publish() {
   revalidatePath('/', 'layout');
 }
 
-export async function uploadImage(file: File) {
-  const safe = file.name.toLowerCase().replace(/[^a-z0-9.]+/g, '-').slice(-60) || 'image';
-  if (useLocal()) {
-    const dir = path.join(process.cwd(), 'public', 'uploads-local');
-    await fs.mkdir(dir, { recursive: true });
-    const name = `${Date.now()}-${safe}`;
-    await fs.writeFile(path.join(dir, name), Buffer.from(await file.arrayBuffer()));
-    return `/uploads-local/${name}`;
-  }
-  if (!hasBlob()) throw new Error('Storage is not connected (BLOB_READ_WRITE_TOKEN is missing).');
-  const blob = await put(`uploads/${safe}`, file, { access: 'public', addRandomSuffix: true, contentType: file.type });
-  return blob.url;
+// ---------------------------------------------------------------- images
+const EXT: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/svg+xml': 'svg', 'image/avif': 'avif' };
+
+export async function saveImage(name: string, type: string, data: Buffer) {
+  const base = name.toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'image';
+  const id = `${base}-${randomBytes(6).toString('hex')}.${EXT[type] ?? 'bin'}`;
+  await sql('insert into site_images (id, name, type, size, data) values ($1, $2, $3, $4, $5)', [id, name.slice(0, 200), type, data.length, data]);
+  return `/media/${id}`;
+}
+
+export async function readImage(id: string) {
+  if (!hasDatabase()) return null;
+  const [row] = await sql<{ type: string; data: Buffer }>('select type, data from site_images where id = $1', [id]);
+  return row ?? null;
 }
 
 export async function listImages() {
-  if (useLocal()) {
-    const dir = path.join(process.cwd(), 'public', 'uploads-local');
-    const files = await fs.readdir(dir).catch(() => [] as string[]);
-    return files.map((f) => ({ url: `/uploads-local/${f}`, size: 0, uploadedAt: 0 }));
-  }
-  if (!hasBlob()) return [];
-  const page = await list({ prefix: 'uploads/', limit: 200 });
-  return page.blobs
-    .map((b) => ({ url: b.url, size: b.size, uploadedAt: new Date(b.uploadedAt).getTime() }))
-    .sort((a, b) => b.uploadedAt - a.uploadedAt);
+  if (!hasDatabase()) return [];
+  const rows = await sql<{ id: string; name: string; size: number; uploaded_at: Date }>('select id, name, size, uploaded_at from site_images order by uploaded_at desc, id');
+  return rows.map((r) => ({ url: `/media/${r.id}`, name: r.name, size: r.size, uploadedAt: r.uploaded_at.getTime() }));
+}
+
+export async function deleteImage(url: string) {
+  await sql('delete from site_images where id = $1', [url.replace(/^\/media\//, '')]);
 }
 
 // ---------------------------------------------------------------- contact messages
 export type ContactMessage = { id: string; at: number; name: string; email: string; topic: string; message: string };
 
 export async function saveMessage(m: Omit<ContactMessage, 'id' | 'at'>) {
-  const at = Date.now();
-  const id = `${at}-${Math.random().toString(36).slice(2, 8)}`;
-  const body = JSON.stringify({ id, at, ...m });
-  if (useLocal()) {
-    const dir = path.join(LOCAL_DIR, 'messages');
-    await fs.mkdir(dir, { recursive: true });
-    await fs.writeFile(path.join(dir, `${id}.json`), body);
-    return id;
-  }
-  if (!hasBlob()) throw new Error('Storage is not connected.');
-  // Random suffix keeps message URLs unguessable.
-  await put(`messages/${id}.json`, body, { access: 'public', contentType: 'application/json', addRandomSuffix: true });
+  const id = randomBytes(9).toString('hex');
+  await sql('insert into site_messages (id, name, email, topic, message) values ($1, $2, $3, $4, $5)', [id, m.name, m.email, m.topic, m.message]);
   return id;
 }
 
-export async function listMessages(): Promise<(ContactMessage & { ref: string })[]> {
-  if (useLocal()) {
-    const dir = path.join(LOCAL_DIR, 'messages');
-    const files = await fs.readdir(dir).catch(() => [] as string[]);
-    const out = await Promise.all(files.map(async (f) => ({ ...JSON.parse(await fs.readFile(path.join(dir, f), 'utf8')), ref: path.join(dir, f) })));
-    return out.sort((a, b) => b.at - a.at);
-  }
-  if (!hasBlob()) return [];
-  const page = await list({ prefix: 'messages/', limit: 500 });
-  const out = await Promise.all(
-    page.blobs.map(async (b) => {
-      const res = await fetch(b.url, { cache: 'no-store' });
-      return res.ok ? { ...((await res.json()) as ContactMessage), ref: b.url } : null;
-    }),
-  );
-  return out.filter((m): m is ContactMessage & { ref: string } => !!m).sort((a, b) => b.at - a.at);
+export async function listMessages(): Promise<ContactMessage[]> {
+  if (!hasDatabase()) return [];
+  const rows = await sql<Omit<ContactMessage, 'at'> & { sent_at: Date }>('select * from site_messages order by sent_at desc limit 1000');
+  return rows.map(({ sent_at, ...m }) => ({ ...m, at: sent_at.getTime() }));
 }
 
-export async function deleteMessage(ref: string) {
-  if (useLocal()) return fs.unlink(ref).catch(() => undefined);
-  if (!ref.includes('/messages/')) throw new Error('Not a message.');
-  await del(ref);
+export async function deleteMessage(id: string) {
+  await sql('delete from site_messages where id = $1', [id]);
+}
+
+// ---------------------------------------------------------------- overview
+export async function getStats() {
+  if (!hasDatabase()) return null;
+  const [r] = await sql<{ bytes: string; images: string; messages: string; versions: string; last: Date | null }>(
+    `select pg_database_size(current_database()) as bytes, (select count(*) from site_images) as images,
+            (select count(*) from site_messages) as messages, (select count(*) from site_versions) as versions,
+            (select max(saved_at) from site_versions) as last`,
+  );
+  return { bytes: Number(r.bytes), images: Number(r.images), messages: Number(r.messages), versions: Number(r.versions), lastPublished: r.last?.getTime() ?? null };
 }

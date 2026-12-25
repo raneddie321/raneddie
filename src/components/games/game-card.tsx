@@ -18,7 +18,7 @@ export function GameCard({ game }: { game: Game }) {
   return (
     <a href={`/games/${game.slug}`} className="gs-card" style={{ '--g': game.accent } as React.CSSProperties} onMouseEnter={play} onMouseLeave={() => v.current?.pause()}>
       <span className="gs-card-art">
-        <img src={game.cap} alt={`${game.name} box art`} loading="lazy" width={600} height={800} />
+        {(game.cap || game.hero) && <img src={game.cap || game.hero} alt={`${game.name} box art`} loading="lazy" width={600} height={800} />}
         {game.video && <video ref={v} muted loop playsInline preload="none" aria-hidden />}
       </span>
       <span className="gs-card-body">

@@ -11,6 +11,7 @@ export function Gallery({ game }: { game: Game }) {
   const [i, setI] = useState(0);
   const items = [...(game.video ? [{ video: true as const, src: game.video.poster, alt: `${game.name} ${game.video.label}`, portrait: false }] : []), ...game.shots.map((s) => ({ video: false as const, ...s }))];
   const cur = items[i];
+  if (!cur) return game.hero ? <div className="gs-screen"><img src={game.hero} alt={game.name} /></div> : <div className="gs-screen" />;
   return (
     <div className="gs-gallery">
       <div className="gs-screen">
