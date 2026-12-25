@@ -51,7 +51,7 @@ export function VisualField({ value, onChange }: { value: Visual; onChange: (v: 
   return (
     <Field label="Visual">
       <select value={value} onChange={(e) => onChange(e.target.value as Visual)}>
-        <option value="fizz">Fizz browser illustration</option>
+        <option value="fizz">Fizz illustration</option>
         <option value="snake">Snake Brawl artwork</option>
         <option value="image">Custom image</option>
       </select>

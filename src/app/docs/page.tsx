@@ -42,7 +42,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const ICONS: Record<string, React.ReactNode> = {
   'Get started': <Rocket size={22} />,
   'RanEddie ID': <ShieldCheck size={22} />,
-  'Fizz Browser': <Globe2 size={22} />,
+  Fizz: <Globe2 size={22} />,
   'Snake Brawl': <Gamepad2 size={22} />,
   Support: <LifeBuoy size={22} />,
   'BlueBear Media': <Film size={22} />,

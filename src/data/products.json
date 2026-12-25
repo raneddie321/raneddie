@@ -1,16 +1,16 @@
 [
  {
   "slug": "fizz",
-  "name": "Fizz Browser",
-  "category": "BROWSER",
-  "tagline": "The browser that rewards you.",
-  "summary": "A fresh way to explore the web — a faster, more personal browsing experience with rewards built into the journey.",
-  "body": "Fizz is RanEddie's take on what a browser should feel like today: quick to open, calm to look at and personal from the first tab.\n\n## Built around you\nFizz keeps the things you use most one tap away, so getting where you want to go takes less effort.\n\n## Rewards in the journey\nRewards are part of the experience rather than an add-on — explore the web the way you normally would.\n\n## Your RanEddie ID\nSign in with the same RanEddie ID you use across RanEddie products.",
-  "visual": "fizz",
-  "image": "",
+  "name": "Fizz",
+  "category": "AI",
+  "tagline": "Think bigger. Make it with Fizz.",
+  "summary": "An AI assistant for everyday questions, writing and research, plus Fizz DEV: an AI workspace that builds websites, apps and games with you.",
+  "body": "Fizz is RanEddie's AI. It comes in two parts that share one account: **Fizz**, a chat for everyday work, and **Fizz DEV**, a workspace for building software.\n\n## Fizz\nAsk questions, write and edit, understand documents and images, and think through ideas. Fizz can search the web while it answers and cite its sources, and your conversations stay organised and searchable.\n\n## Fizz DEV\nDescribe what you want, like a landing page for a bakery or a bubble-popping game. Fizz DEV writes the project files, shows a live preview at desktop, tablet and phone sizes, and lets you edit every file yourself.\n\n## Take your project with you\nDownload a project as a ZIP, or connect GitHub to push it and Vercel to deploy it.\n\n## Free to start\nFizz chat is free. Paid plans with more usage are on the way; see the [pricing page](https://fizz.raneddie.com/pricing.html).\n\n## Still being built\nFizz works today in the browser on a computer, and we're still improving it. The iPhone and Android apps are coming soon. Like any AI, Fizz can make mistakes, so check important information.",
+  "visual": "image",
+  "image": "/images/products/fizz.jpg",
   "primaryCta": {
-   "label": "Get Fizz",
-   "href": "https://fizzbrowser.vercel.app/"
+   "label": "Try Fizz",
+   "href": "https://fizz.raneddie.com"
   },
   "secondaryCta": {
    "label": "Read the docs",
@@ -18,16 +18,28 @@
   },
   "features": [
    {
-    "title": "Fast by default",
-    "text": "A lightweight experience that gets out of the way."
+    "title": "Everyday assistant",
+    "text": "Questions, writing, summaries and translation in a fast chat."
    },
    {
-    "title": "Rewards built in",
-    "text": "Explore the web and get more back along the way."
+    "title": "Documents and images",
+    "text": "Attach files and pictures and ask about them."
    },
    {
-    "title": "Personal",
-    "text": "Make Fizz yours with the things you use most."
+    "title": "Web search",
+    "text": "Looks up current facts and cites its sources."
+   },
+   {
+    "title": "Fizz DEV",
+    "text": "Describe a website, app or game and watch it get built."
+   },
+   {
+    "title": "Editor and live preview",
+    "text": "Change any file and see the result on every screen size."
+   },
+   {
+    "title": "One RanEddie ID",
+    "text": "The same account for Fizz, Fizz DEV and every RanEddie product."
    }
   ],
   "platforms": [
@@ -40,41 +52,239 @@
   "slug": "snake-brawl",
   "name": "Snake Brawl",
   "category": "GAME",
-  "tagline": "Nostalgia meets competition.",
-  "summary": "Classic Snake meets arena combat. Grow, shoot, charge your Super and be the last snake standing while the poison closes in.",
-  "body": "Snake Brawl takes the game everyone knows and drops it into an arena. Eat orbs to grow, carry a weapon, charge your **Super**, hide in bushes and be the last snake standing while the poison closes in.\n\n## Three ways to play\n- **Showdown** — ten snakes, no respawns, and a poison cloud that closes in. Last snake standing wins.\n- **Endless** — the classic grow-as-big-as-you-can mode on a bigger map.\n- **Duo Showdown** — team up with your club's duo partner against four other pairs.\n\n## Twelve brawlers\nFrom Viper's venom pellets to Nova's meteor rain, every brawler has its own attack and Super. Unlock new brawlers in the shop and upgrade them from power level 1 to 7.\n\n## Play with a friend\n**Friends** mode connects two Android phones on the same Wi-Fi network — choose Together, Versus, Snake Ball or Egg Heist.\n\n## Snake Pass\nA 30-tier season pass with free and Snake Pass+ rewards — coins, boxes, skins and brawlers.\n\n## Safe for younger players\nPlayers under 13 get a generated nickname and can't buy coins with real money.",
-  "visual": "snake",
-  "image": "/images/snake-brawl-art.svg",
+  "tagline": "Slither. Shoot. Survive.",
+  "summary": "Classic Snake meets arena combat. Grow, shoot, charge your Ultra and be the last snake alive while the poison closes in.",
+  "body": "Snake Brawl takes the game everyone knows and drops it into an arena. Collect orbs to grow, grab power cubes, hide in the bushes and fight nine other snakes until only one is left.\n\n## 16 snakes\nEvery snake has its own attack and its own **Ultra**. Rain meteors with Nova, melt the ground with Magma or steal life with Reaper.\n\n## 7 maps\nFrom Sunny Island to Lava Canyon, Candy Kingdom and Neon Nights.\n\n## More than survival\nSurvival, Endless, Duo Survival, Snake Ball and Egg Heist.\n\n## Play with a friend\nConnect two Android phones on the same Wi-Fi network.\n\nWatch the trailer and see the screenshots on the [game page](/games/snake-brawl).",
+  "visual": "image",
+  "image": "/games/snake-brawl/hero.jpg",
   "primaryCta": {
    "label": "Get it on Google Play",
    "href": "https://play.google.com/store/apps/details?id=com.snakebrawl.raneddie"
   },
   "secondaryCta": {
-   "label": "Read the docs",
-   "href": "/docs/snake-brawl-overview"
+   "label": "Trailer and screenshots",
+   "href": "/games/snake-brawl"
   },
   "features": [
    {
-    "title": "Arena combat",
-    "text": "Shoot, charge your Super and outplay nine other snakes."
+    "title": "16 snakes",
+    "text": "Each one with a different attack, Ultra and upgrade path."
    },
    {
-    "title": "12 brawlers",
-    "text": "Every brawler has its own attack, Super and upgrade path."
+    "title": "7 maps",
+    "text": "From Sunny Island to Neon Nights."
+   },
+   {
+    "title": "Five ways to play",
+    "text": "Survival, Endless, Duo Survival, Snake Ball and Egg Heist."
    },
    {
     "title": "Play with a friend",
-    "text": "Two phones on the same Wi-Fi: Together, Versus, Snake Ball or Egg Heist."
-   },
-   {
-    "title": "Snake Pass",
-    "text": "A 30-tier season with free and Pass+ rewards."
+    "text": "Two Android phones on the same Wi-Fi."
    }
   ],
   "platforms": [
    "Android"
   ],
   "status": "available",
+  "showOnHome": true
+ },
+ {
+  "slug": "pandband",
+  "name": "PandBand",
+  "category": "CLOTHING",
+  "tagline": "Made to move.",
+  "summary": "PandBand is RanEddie's clothing brand: everyday tees, hoodies and more, printed when you order and shipped to your door.",
+  "body": "PandBand is the clothing brand by RanEddie. Clean, everyday pieces, made for wherever the day takes you.\n\n## What's in the store\nThe PandBand hoodie and classic shirt, a sports jersey, a kids tee, sneakers, slides and a steel water bottle. The range changes, so the [store](https://pandband.raneddie.com) always has the current one.\n\n## Printed when you order\nEach piece is made after you order it, so we don't keep piles of unsold stock.\n\n## Orders and returns\nPayment is handled by PayPal, and you can [track your order](https://pandband.raneddie.com/track) on the site. If something arrives damaged, misprinted or wrong, see the [returns page](https://pandband.raneddie.com/returns).",
+  "visual": "image",
+  "image": "/images/products/pandband.jpg",
+  "primaryCta": {
+   "label": "Shop PandBand",
+   "href": "https://pandband.raneddie.com"
+  },
+  "secondaryCta": {
+   "label": "Returns",
+   "href": "https://pandband.raneddie.com/returns"
+  },
+  "features": [
+   {
+    "title": "Everyday pieces",
+    "text": "Tees, hoodies, shoes and accessories."
+   },
+   {
+    "title": "Made to order",
+    "text": "Printed when you order it."
+   },
+   {
+    "title": "PayPal checkout",
+    "text": "Payment is handled by PayPal."
+   },
+   {
+    "title": "Order tracking",
+    "text": "Follow your order on the site."
+   }
+  ],
+  "platforms": [
+   "Online store"
+  ],
+  "status": "available",
+  "showOnHome": true
+ },
+ {
+  "slug": "floppy",
+  "name": "Floppy: Save the World",
+  "category": "GAME",
+  "tagline": "Small jelly. Big trouble.",
+  "summary": "A 3D action-adventure for Windows PC. Floppy, a small blue jelly hero, fights the monsters that poured out of a tear in the sky and rescues the villagers of Bloomhollow.",
+  "body": "The sky tore open, monsters came through, and the villagers of Bloomhollow were taken. Floppy is small, blue and made of jelly, and he is the one who has to fix it.\n\n## Fight your way\nA sword combo, six ranged weapons, four elemental spells and a dodge roll, against monsters that each fight differently and three big bosses.\n\n## Build a camp\nGather wood, stone and ember cores on Lookout Hill, then build walls, watchtowers, a workshop and a rune altar, and defend them from raids.\n\n## Chapter 1\n16 main missions, plus side quests, skills, a world map and achievements.\n\n## Our own engine\nFloppy doesn't use Unity or Unreal. It runs on a custom C++ engine made for the game.\n\n## In development\nFloppy isn't out yet. We're building it for Windows and heading for Steam. The pictures here are from the game itself.",
+  "visual": "image",
+  "image": "/images/products/floppy.jpg",
+  "primaryCta": {
+   "label": "",
+   "href": ""
+  },
+  "secondaryCta": {
+   "label": "Screenshots and details",
+   "href": "/games/floppy"
+  },
+  "features": [
+   {
+    "title": "Action combat",
+    "text": "Sword, six ranged weapons and four spells."
+   },
+   {
+    "title": "Three bosses",
+    "text": "Grumbleback, the Hive Matron and the Portal Warden."
+   },
+   {
+    "title": "Build your camp",
+    "text": "Walls, towers and a workshop on Lookout Hill."
+   },
+   {
+    "title": "Custom engine",
+    "text": "Written in C++ for this game."
+   }
+  ],
+  "platforms": [
+   "Windows"
+  ],
+  "status": "coming-soon",
+  "showOnHome": true
+ },
+ {
+  "slug": "raneddie-games",
+  "name": "RanEddie Games Studio",
+  "category": "GAMES",
+  "tagline": "The games we make ourselves.",
+  "summary": "RanEddie Games Studio makes RanEddie's games: Snake Brawl on Android, the arcade game LockRing, the horror game BIDIBE, and Floppy: Save the World, now in development for PC.",
+  "body": "RanEddie Games Studio is the part of RanEddie that makes games. Every game has its own page with screenshots and details in the [Games area](/games).\n\n## Out now\n- **[Snake Brawl](/games/snake-brawl)**: Snake meets arena combat, on Android.\n- **[LockRing](/games/lockring)**: a minimalist ring-timing arcade game.\n- **[BIDIBE](/games/bidibe)**: a first-person horror game in an abandoned amusement park, for Windows.\n\n## In development\n- **[Floppy: Save the World](/games/floppy)**: a 3D action-adventure for Windows PC, running on our own engine.\n\nThere are more ideas on the way in the [Games area](/games).",
+  "visual": "image",
+  "image": "/games/og.jpg",
+  "primaryCta": {
+   "label": "See all games",
+   "href": "/games"
+  },
+  "secondaryCta": {
+   "label": "",
+   "href": ""
+  },
+  "features": [
+   {
+    "title": "Snake Brawl",
+    "text": "Arena action on Android."
+   },
+   {
+    "title": "LockRing",
+    "text": "One tap, perfect timing."
+   },
+   {
+    "title": "BIDIBE",
+    "text": "First-person horror for Windows."
+   },
+   {
+    "title": "Floppy: Save the World",
+    "text": "A 3D action-adventure, in development."
+   }
+  ],
+  "platforms": [
+   "Android",
+   "Windows"
+  ],
+  "status": "available",
+  "showOnHome": true
+ },
+ {
+  "slug": "edittime",
+  "name": "EditTime",
+  "category": "VIDEO",
+  "tagline": "Edit at the speed of the story.",
+  "summary": "EditTime is a complete video editor with AI built into every step — from first assembly to final colour, sound and delivery — built for professional film and television productions and creators alike.",
+  "body": "EditTime is a full post-production studio in one app: edit, colour, sound, effects and delivery on a single timeline, with AI that takes on the repetitive work so editors can focus on the story.\n\n## A timeline built for long-form work\nMulti-track editing, multicam, nested sequences, trimming tools and keyboard-driven workflows that hold up across feature-length projects.\n\n## AI that edits with you\n- **Scene detection** finds every cut in existing footage.\n- **Transcript editing** lets you cut interviews by editing the words.\n- **Smart reframe** keeps the subject centred when you change aspect ratio.\n- **Auto-captions** in many languages, ready to style.\n- **Voice cleanup** removes background noise and room echo.\n- **Rough cut assistant** builds a first assembly from your script and selects.\n\n## Colour\nNode-based grading, HDR scopes, LUT support and AI shot matching so every angle looks like it belongs.\n\n## Sound\nMixing, effects and loudness meters to match broadcast and streaming delivery specs.\n\n## Effects and titles\nKeying, tracking, stabilisation, motion graphics and titles without leaving the timeline.\n\n## Collaboration at production scale\nProjects live in Cloudly, so editors, assistants, colourists and producers can work on the same project with locking, comments and review links.\n\n## Proxy and camera workflows\nWork smoothly with high-resolution camera formats through automatic proxies, then relink to originals for delivery.\n\n## Deliver anywhere\nExport presets for cinema, broadcast, streaming platforms and social — or send straight to BlueBear Stream review.",
+  "visual": "image",
+  "image": "/images/products/edittime.svg",
+  "primaryCta": {
+   "label": "",
+   "href": ""
+  },
+  "secondaryCta": {
+   "label": "Read the docs",
+   "href": "/docs/edittime-overview"
+  },
+  "features": [
+   {
+    "title": "Professional timeline",
+    "text": "Multicam, nested sequences and keyboard-driven editing."
+   },
+   {
+    "title": "AI editing tools",
+    "text": "Scene detection, transcript editing, smart reframe and rough cuts."
+   },
+   {
+    "title": "Colour & sound",
+    "text": "Node-based grading, HDR scopes and broadcast-ready mixing."
+   },
+   {
+    "title": "Effects & titles",
+    "text": "Keying, tracking, stabilisation and motion graphics."
+   },
+   {
+    "title": "Team collaboration",
+    "text": "Shared projects in Cloudly with review links."
+   },
+   {
+    "title": "Deliver anywhere",
+    "text": "Presets for cinema, broadcast, streaming and social."
+   }
+  ],
+  "platforms": [
+   "Windows",
+   "macOS",
+   "Lu Book",
+   "Lu Tab"
+  ],
+  "status": "coming-soon",
+  "showOnHome": true
+ },
+ {
+  "slug": "sambot",
+  "name": "Sam Bot",
+  "category": "AI",
+  "tagline": "An AI bot in the making.",
+  "summary": "Sam Bot is an AI bot we are building at RanEddie. It is in development, and we will share more when it is ready to show.",
+  "body": "Sam Bot is in development. We will add details and pictures here when there is something real to show.\n\nQuestions? [Contact us](/contact).",
+  "visual": "image",
+  "image": "/images/products/sambot.svg",
+  "primaryCta": {
+   "label": "",
+   "href": ""
+  },
+  "secondaryCta": {
+   "label": "",
+   "href": ""
+  },
+  "features": [],
+  "platforms": [],
+  "status": "coming-soon",
   "showOnHome": true
  },
  {
@@ -336,110 +546,6 @@
    "Lu Book",
    "Lu Tab",
    "Phones"
-  ],
-  "status": "coming-soon",
-  "showOnHome": true
- },
- {
-  "slug": "edittime",
-  "name": "EditTime",
-  "category": "VIDEO",
-  "tagline": "Edit at the speed of the story.",
-  "summary": "EditTime is a complete video editor with AI built into every step — from first assembly to final colour, sound and delivery — built for professional film and television productions and creators alike.",
-  "body": "EditTime is a full post-production studio in one app: edit, colour, sound, effects and delivery on a single timeline, with AI that takes on the repetitive work so editors can focus on the story.\n\n## A timeline built for long-form work\nMulti-track editing, multicam, nested sequences, trimming tools and keyboard-driven workflows that hold up across feature-length projects.\n\n## AI that edits with you\n- **Scene detection** finds every cut in existing footage.\n- **Transcript editing** lets you cut interviews by editing the words.\n- **Smart reframe** keeps the subject centred when you change aspect ratio.\n- **Auto-captions** in many languages, ready to style.\n- **Voice cleanup** removes background noise and room echo.\n- **Rough cut assistant** builds a first assembly from your script and selects.\n\n## Colour\nNode-based grading, HDR scopes, LUT support and AI shot matching so every angle looks like it belongs.\n\n## Sound\nMixing, effects and loudness meters to match broadcast and streaming delivery specs.\n\n## Effects and titles\nKeying, tracking, stabilisation, motion graphics and titles without leaving the timeline.\n\n## Collaboration at production scale\nProjects live in Cloudly, so editors, assistants, colourists and producers can work on the same project with locking, comments and review links.\n\n## Proxy and camera workflows\nWork smoothly with high-resolution camera formats through automatic proxies, then relink to originals for delivery.\n\n## Deliver anywhere\nExport presets for cinema, broadcast, streaming platforms and social — or send straight to BlueBear Stream review.",
-  "visual": "image",
-  "image": "/images/products/edittime.svg",
-  "primaryCta": {
-   "label": "",
-   "href": ""
-  },
-  "secondaryCta": {
-   "label": "Read the docs",
-   "href": "/docs/edittime-overview"
-  },
-  "features": [
-   {
-    "title": "Professional timeline",
-    "text": "Multicam, nested sequences and keyboard-driven editing."
-   },
-   {
-    "title": "AI editing tools",
-    "text": "Scene detection, transcript editing, smart reframe and rough cuts."
-   },
-   {
-    "title": "Colour & sound",
-    "text": "Node-based grading, HDR scopes and broadcast-ready mixing."
-   },
-   {
-    "title": "Effects & titles",
-    "text": "Keying, tracking, stabilisation and motion graphics."
-   },
-   {
-    "title": "Team collaboration",
-    "text": "Shared projects in Cloudly with review links."
-   },
-   {
-    "title": "Deliver anywhere",
-    "text": "Presets for cinema, broadcast, streaming and social."
-   }
-  ],
-  "platforms": [
-   "Windows",
-   "macOS",
-   "Lu Book",
-   "Lu Tab"
-  ],
-  "status": "coming-soon",
-  "showOnHome": true
- },
- {
-  "slug": "raneddie-games",
-  "name": "RanEddie Games",
-  "category": "GAMES",
-  "tagline": "More than 50 games. One console made for them.",
-  "summary": "RanEddie Games is RanEddie's game studio and publisher — more than 50 games, made to shine on RanEddie Core, its own console.",
-  "body": "RanEddie Games makes games — more than 50 of them, from quick arcade rounds to long adventures — and the console built to play them.\n\n## RanEddie Core\nRanEddie Core is the RanEddie Games console: designed around its own controller, fast loading and a library that's ready the moment you sign in with your RanEddie ID.\n\n## The Core Controller\nComfortable grips, responsive triggers, a touch strip and adaptive rumble, with a battery that lasts for days.\n\n## More than 50 games\nAction, racing, puzzle, sports, party games and family adventures — including **Snake Brawl** — with new games added regularly.\n\n## Core Pass\nOne subscription for the full library on day one, online play, cloud saves and member discounts.\n\n## Play together\nOnline multiplayer, parties with voice chat, and couch co-op with up to four controllers.\n\n## Your progress, everywhere\nCloud saves follow your RanEddie ID, so you can pick up on another Core or stream to Lu devices.\n\n## Families\nFamily settings for play time, spending limits, age ratings and who kids can play with.",
-  "visual": "image",
-  "image": "/images/products/raneddie-games.svg",
-  "primaryCta": {
-   "label": "",
-   "href": ""
-  },
-  "secondaryCta": {
-   "label": "Read the docs",
-   "href": "/docs/raneddie-games-overview"
-  },
-  "features": [
-   {
-    "title": "RanEddie Core",
-    "text": "A console built for RanEddie games."
-   },
-   {
-    "title": "50+ games",
-    "text": "Action, racing, puzzle, sports and family adventures."
-   },
-   {
-    "title": "Core Pass",
-    "text": "The full library, online play and cloud saves."
-   },
-   {
-    "title": "Core Controller",
-    "text": "Adaptive rumble, touch strip and days of battery."
-   },
-   {
-    "title": "Play together",
-    "text": "Online multiplayer, parties and couch co-op."
-   },
-   {
-    "title": "Family settings",
-    "text": "Play time, spending and age-rating controls."
-   }
-  ],
-  "platforms": [
-   "RanEddie Core",
-   "Android",
-   "Lu devices",
-   "Streaming"
   ],
   "status": "coming-soon",
   "showOnHome": true

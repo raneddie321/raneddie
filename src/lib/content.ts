@@ -116,7 +116,7 @@ export const CONTENT_SCHEMA = 3;
 export const DEFAULT_LOGO = '/images/raneddie-mark.png';
 const OLD_LOGO = 'https://i.ibb.co/spvRBsHC/Chat-GPT-Image-Mar-23-2026-06-23-40-PM-removebg-preview-1-1.png';
 
-export const FIZZ_URL = 'https://fizzbrowser.vercel.app/';
+export const FIZZ_URL = 'https://fizz.raneddie.com';
 export { PLAY_URL, normalizeHref };
 export const RANEDDIE_ID_URL = 'https://id.raneddie.com';
 
@@ -124,7 +124,7 @@ export const DEFAULT_CONTENT: SiteContent = {
   site: {
     logo: DEFAULT_LOGO,
     title: 'RanEddie — Building the Future of Play & Productivity',
-    description: 'Discover products by RanEddie: Fizz Browser, Snake Brawl and what comes next.',
+    description: 'RanEddie makes the Fizz AI assistant, games like Snake Brawl, the PandBand clothing brand and one RanEddie ID for all of it.',
     navCta: { label: 'Get started', href: '/#products' },
     contactEmail: 'contact@raneddie.com',
     footerText: '© 2026 RanEddie Studio. All rights reserved.',
@@ -132,26 +132,47 @@ export const DEFAULT_CONTENT: SiteContent = {
   slides: [
     {
       id: 'fizz',
-      label: 'BROWSER, REIMAGINED',
-      titleLine1: 'Meet Fizz.',
-      titleLine2: 'The browser that rewards you.',
-      description:
-        'A fresh way to explore the web. Discover a faster, more personal browsing experience, with rewards built into the journey.',
-      cta: { label: 'Discover Fizz', href: FIZZ_URL },
-      visual: 'fizz',
-      image: '',
+      label: 'AI ASSISTANT + FIZZ DEV',
+      titleLine1: 'Think bigger.',
+      titleLine2: 'Make it with Fizz.',
+      description: 'An AI assistant for questions, writing and research, and a workspace that builds websites, apps and games with you.',
+      cta: { label: 'Try Fizz', href: FIZZ_URL },
+      visual: 'image',
+      image: '/images/products/fizz.jpg',
       badge: '',
     },
     {
       id: 'snake',
-      label: 'A NEW KIND OF CLASSIC',
+      label: 'OUT NOW ON ANDROID',
       titleLine1: 'Snake Brawl.',
       titleLine2: 'Enter the arena.',
-      description: 'Classic Snake meets modern multiplayer competition. Grow, outplay and make every round count.',
+      description: 'Classic Snake meets arena combat. Grow, shoot and be the last snake alive while the poison closes in.',
       cta: { label: 'Play on Google Play', href: PLAY_URL },
-      visual: 'snake',
-      image: '/images/snake-brawl-art.svg',
-      badge: 'MULTIPLAYER ARENA',
+      visual: 'image',
+      image: '/games/snake-brawl/hero.jpg',
+      badge: '',
+    },
+    {
+      id: 'pandband',
+      label: 'CLOTHING BY RANEDDIE',
+      titleLine1: 'PandBand.',
+      titleLine2: 'Made to move.',
+      description: 'Clean, everyday tees, hoodies and more. Printed when you order and shipped to your door.',
+      cta: { label: 'Shop PandBand', href: 'https://pandband.raneddie.com' },
+      visual: 'image',
+      image: '/images/products/pandband.jpg',
+      badge: '',
+    },
+    {
+      id: 'floppy',
+      label: 'IN DEVELOPMENT FOR PC',
+      titleLine1: 'Floppy.',
+      titleLine2: 'Save the World.',
+      description: 'A small blue jelly hero, a tear in the sky and a village to rescue. A 3D action-adventure on our own engine.',
+      cta: { label: 'See the game', href: '/games/floppy' },
+      visual: 'image',
+      image: '/images/products/floppy.jpg',
+      badge: '',
     },
   ],
   productsSection: {
@@ -169,7 +190,7 @@ export const DEFAULT_CONTENT: SiteContent = {
   studio: {
     eyebrow: 'THE STUDIO',
     title: 'Ideas into experiences.',
-    text: 'RanEddie is an independent product studio building digital products across browsers, games, apps and the web. Thoughtful design, careful engineering, and a belief that software should feel great to use.',
+    text: 'RanEddie is an independent studio from Israel, started in 2024. We build AI tools, games, a clothing brand and the account that connects them. Thoughtful design, careful engineering, and a belief that software should feel great to use.',
   },
   campaign: {
     enabled: true,
@@ -186,9 +207,9 @@ export const DEFAULT_CONTENT: SiteContent = {
     productsTitle: "What we're building",
     products: [
       { name: 'Fizz', text: 'An AI assistant, plus Fizz Dev: an agent that builds websites, apps and games.', href: 'https://fizz.raneddie.com', inDevelopment: true },
-      { name: 'Floppy', text: 'A PC game we are building ourselves, heading for Steam.', href: '', inDevelopment: true },
+      { name: 'Floppy', text: 'A PC game we are building ourselves, heading for Steam.', href: '/floppy', inDevelopment: true },
       { name: 'Editime', text: 'A video editor with AI built into every step, from first cut to final colour and sound.', href: '/edittime', inDevelopment: true },
-      { name: 'Sam Bot', text: 'An AI bot we are building. More soon.', href: '', inDevelopment: true },
+      { name: 'Sam Bot', text: 'An AI bot we are building. More soon.', href: '/sambot', inDevelopment: true },
       { name: 'PandBand', text: 'A clothing brand with an online store: tees, hoodies and more.', href: 'https://pandband.raneddie.com', inDevelopment: false },
       { name: 'RanEddie ID', text: 'One account for all our products, with privacy and security built in.', href: 'https://id.raneddie.com', inDevelopment: false },
     ],
@@ -211,7 +232,7 @@ export const DEFAULT_CONTENT: SiteContent = {
   games: DEFAULT_GAMES,
   docsHome: {
     title: 'RanEddie Docs',
-    subtitle: 'Guides and answers for RanEddie ID, Fizz Browser and Snake Brawl.',
+    subtitle: 'Guides and answers for RanEddie ID, Fizz and Snake Brawl.',
   },
   // Built-in docs live in src/data/docs-library.json; this holds only pages edited or added in Studio.
   docs: [],
