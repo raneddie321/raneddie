@@ -4,6 +4,7 @@
  */
 import type { Metadata } from 'next';
 import type { Product, DocPage } from './content';
+import { absolute } from './links';
 
 export const SITE = 'https://raneddie.com';
 export const SAME_AS: string[] = [
@@ -127,7 +128,7 @@ const TWITTER = '@RanEddiegk';
 
 /** Title, description, canonical URL, Open Graph and Twitter card for one page. */
 export function pageMeta({ title, description, path, type = 'website', absoluteTitle = false, image = '/opengraph-image' }: { title: string; description: string; path: string; type?: 'website' | 'article'; absoluteTitle?: boolean; image?: string }): Metadata {
-  const img = { url: `${SITE}${image}`, width: 1200, height: 630, alt: title };
+  const img = { url: absolute(image), width: 1200, height: 630, alt: title };
   const fullTitle = absoluteTitle ? title : `${title} | RanEddie`;
   return {
     title: absoluteTitle ? { absolute: title } : title,

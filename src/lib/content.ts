@@ -93,6 +93,8 @@ export type SiteContent = {
   labSection: { eyebrow: string; title: string };
   lab: LabItem[];
   studio: { eyebrow: string; title: string; text: string };
+  /** RanEddie Games Studio (/games). */
+  games: Game[];
   docsHome: { title: string; subtitle: string };
   /** The crowdfunding campaign: the banner on every page and the /support page. Edited in Studio → Campaign. */
   campaign: Campaign;
@@ -104,6 +106,8 @@ export type SiteContent = {
 };
 
 import catalogue from '@/data/products.json';
+import { DEFAULT_GAMES, withGameDefaults, type Game } from './games';
+import { PLAY_URL, normalizeHref } from './links';
 
 /** Bump when defaults gain items that older saves should pick up (see withDefaults). */
 export const CONTENT_SCHEMA = 3;
@@ -113,7 +117,7 @@ export const DEFAULT_LOGO = '/images/raneddie-mark.png';
 const OLD_LOGO = 'https://i.ibb.co/spvRBsHC/Chat-GPT-Image-Mar-23-2026-06-23-40-PM-removebg-preview-1-1.png';
 
 export const FIZZ_URL = 'https://fizzbrowser.vercel.app/';
-export const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.snakebrawl.raneddie';
+export { PLAY_URL, normalizeHref };
 export const RANEDDIE_ID_URL = 'https://id.raneddie.com';
 
 export const DEFAULT_CONTENT: SiteContent = {
@@ -204,6 +208,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     shareMessage: 'Two 13-year-olds from Israel are building a tech company, RanEddie. Back them on Headstart 🚀',
     bottomCtaLabel: 'Go to the campaign →',
   },
+  games: DEFAULT_GAMES,
   docsHome: {
     title: 'RanEddie Docs',
     subtitle: 'Guides and answers for RanEddie ID, Fizz Browser and Snake Brawl.',
@@ -214,23 +219,6 @@ export const DEFAULT_CONTENT: SiteContent = {
   schema: CONTENT_SCHEMA,
 };
 
-/**
- * A button link exactly as typed in Studio, made into something the browser opens as intended:
- * "pandband.raneddie.com" or "www.x.com/y" become "https://…" (otherwise the browser would treat them as a page
- * on raneddie.com). Links that already have a scheme (https:, mailto:, tel:…), site paths ("/docs") and anchors
- * ("#products") are kept as they are.
- */
-export function normalizeHref(href: string | undefined | null): string {
-  const h = String(href ?? '').trim();
-  if (!h) return '';
-  if (h.startsWith('//')) return `https:${h}`;
-  if (/^(\/|#|\?)/.test(h)) return h;
-  if (/^[a-z][a-z0-9+.-]*:/i.test(h)) return /^javascript:/i.test(h) ? '' : h;
-  // Looks like a domain (has a dot before any slash): an outside website.
-  if (/^[^\s/]+\.[^\s/]+/.test(h)) return `https://${h}`;
-  // Anything else ("docs", "fizz") is a page on this site.
-  return `/${h}`;
-}
 const cta = <T extends { href: string }>(c: T): T => ({ ...c, href: normalizeHref(c.href) });
 
 /** Fills anything missing in saved content from the defaults, so older saves keep working. */
@@ -270,6 +258,7 @@ export function withDefaults(saved: Partial<SiteContent> | null | undefined): Si
     labSection: { ...d.labSection, ...(saved.labSection ?? {}) },
     lab: Array.isArray(saved.lab) ? saved.lab : d.lab,
     studio: { ...d.studio, ...(saved.studio ?? {}) },
+    games: Array.isArray(saved.games) ? saved.games.map(withGameDefaults) : d.games,
     docsHome: { ...d.docsHome, ...(saved.docsHome ?? {}) },
     campaign: (() => {
       const c = { ...d.campaign, ...(saved.campaign ?? {}) };
@@ -297,4 +286,4 @@ export function slugify(s: string) {
 }
 
 /** Paths a product slug may not use, because the site already has pages there. */
-export const RESERVED_SLUGS = new Set(['privacy', 'terms', 'contact', 'sitemap.xml', 'robots.txt', 'opengraph-image', 'docs', 'games', 'api', 'images', '_next', 're-admin-internal', 'admin', 'sign-in', 'sign-up', 'account', 'support']);
+export const RESERVED_SLUGS = new Set(['privacy', 'terms', 'contact', 'sitemap.xml', 'robots.txt', 'opengraph-image', 'docs', 'games', 'media', 'api', 'images', '_next', 're-admin-internal', 'admin', 'sign-in', 'sign-up', 'account', 'support']);

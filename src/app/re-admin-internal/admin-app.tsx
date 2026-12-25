@@ -1,15 +1,14 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
-  ArrowDown,
-  ArrowUp,
   BookOpen,
   Clock,
   ExternalLink,
-  Eye,
   FlaskConical,
+  Gamepad2,
   Home,
+  LayoutDashboard,
   Mail,
   Megaphone,
   ImageIcon,
@@ -24,203 +23,36 @@ import {
 import {
   DEFAULT_CONTENT,
   RESERVED_SLUGS,
-  normalizeHref,
   slugify,
-  type Cta,
   type DocPage,
   type CampaignProduct,
   type LabItem,
   type Product,
   type SiteContent,
   type Slide,
-  type Visual,
 } from '@/lib/content';
-import { renderMarkdown } from '@/lib/markdown';
+import { Area, CtaField, Field, ImageField, ItemTools, Markdown, Panel, Text, VisualField, fetchImages, move, uploadFile, type LibraryImage } from './fields';
+import { GamesTab } from './games-tab';
+import { OverviewTab } from './overview-tab';
 
 /* eslint-disable @next/next/no-img-element */
 
-type Tab = 'home' | 'products' | 'lab' | 'campaign' | 'docs' | 'site' | 'images' | 'messages' | 'history';
-const TABS: { id: Tab; label: string; icon: ReactNode }[] = [
-  { id: 'home', label: 'Homepage', icon: <Home size={17} /> },
+export type Tab = 'overview' | 'home' | 'products' | 'games' | 'lab' | 'campaign' | 'docs' | 'site' | 'images' | 'messages' | 'history';
+const TABS: { id: Tab; label: string; icon: ReactNode; group?: string }[] = [
+  { id: 'overview', label: 'Overview', icon: <LayoutDashboard size={17} /> },
+  { id: 'home', label: 'Homepage', icon: <Home size={17} />, group: 'Pages' },
   { id: 'products', label: 'Products', icon: <Package size={17} /> },
+  { id: 'games', label: 'Games', icon: <Gamepad2 size={17} /> },
+  { id: 'docs', label: 'Docs', icon: <BookOpen size={17} /> },
   { id: 'lab', label: 'About section', icon: <FlaskConical size={17} /> },
   { id: 'campaign', label: 'Campaign', icon: <Megaphone size={17} /> },
-  { id: 'docs', label: 'Docs', icon: <BookOpen size={17} /> },
-  { id: 'site', label: 'Site settings', icon: <Settings size={17} /> },
-  { id: 'images', label: 'Images', icon: <ImageIcon size={17} /> },
+  { id: 'images', label: 'Images', icon: <ImageIcon size={17} />, group: 'Manage' },
   { id: 'messages', label: 'Messages', icon: <Mail size={17} /> },
   { id: 'history', label: 'History', icon: <Clock size={17} /> },
+  { id: 'site', label: 'Site settings', icon: <Settings size={17} /> },
 ];
 
 const uid = () => Math.random().toString(36).slice(2, 9);
-
-// ------------------------------------------------------------------ small form building blocks
-
-function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
-  return (
-    <label className="adm-field">
-      <span>{label}</span>
-      {children}
-      {hint && <small>{hint}</small>}
-    </label>
-  );
-}
-
-function Text({ label, value, onChange, hint, placeholder }: { label: string; value: string; onChange: (v: string) => void; hint?: ReactNode; placeholder?: string }) {
-  return (
-    <Field label={label} hint={hint}>
-      <input value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
-    </Field>
-  );
-}
-
-function Area({ label, value, onChange, rows = 3, hint }: { label: string; value: string; onChange: (v: string) => void; rows?: number; hint?: ReactNode }) {
-  return (
-    <Field label={label} hint={hint}>
-      <textarea rows={rows} value={value} onChange={(e) => onChange(e.target.value)} />
-    </Field>
-  );
-}
-
-function CtaField({ label, value, onChange }: { label: string; value: Cta; onChange: (v: Cta) => void }) {
-  return (
-    <div className="adm-row">
-      <Text label={`${label} — text`} value={value.label} onChange={(v) => onChange({ ...value, label: v })} />
-      <div>
-        <Text label={`${label} — link`} value={value.href} placeholder="pandband.raneddie.com, https://… or /docs/…" onChange={(v) => onChange({ ...value, href: v })} />
-        {value.href.trim() && normalizeHref(value.href) !== value.href.trim() && (
-          <small className="adm-link-hint">Opens: {normalizeHref(value.href) || 'nothing (link not allowed)'}</small>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function VisualField({ value, onChange }: { value: Visual; onChange: (v: Visual) => void }) {
-  return (
-    <Field label="Visual">
-      <select value={value} onChange={(e) => onChange(e.target.value as Visual)}>
-        <option value="fizz">Fizz browser illustration</option>
-        <option value="snake">Snake Brawl artwork</option>
-        <option value="image">Custom image</option>
-      </select>
-    </Field>
-  );
-}
-
-async function uploadFile(file: File): Promise<string> {
-  const form = new FormData();
-  form.append('file', file);
-  const res = await fetch('/api/admin/upload', { method: 'POST', body: form });
-  const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
-  if (!res.ok || !data.url) throw new Error(data.error ?? 'Upload failed.');
-  return data.url;
-}
-
-function ImageField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
-  const input = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  return (
-    <div className="adm-field">
-      <span>{label}</span>
-      <div className="adm-image">
-        <div className="adm-image-preview">{value ? <img src={value} alt="" /> : <ImageIcon size={22} />}</div>
-        <div className="adm-image-actions">
-          <input value={value} placeholder="Image URL" onChange={(e) => onChange(e.target.value)} />
-          <div>
-            <button type="button" className="adm-btn" disabled={busy} onClick={() => input.current?.click()}>
-              <Upload size={15} /> {busy ? 'Uploading…' : 'Upload'}
-            </button>
-            {value && (
-              <button type="button" className="adm-btn ghost" onClick={() => onChange('')}>
-                Remove
-              </button>
-            )}
-          </div>
-          {error && <small className="adm-error-text">{error}</small>}
-        </div>
-        <input
-          ref={input}
-          type="file"
-          accept="image/*"
-          hidden
-          onChange={async (e) => {
-            const file = e.target.files?.[0];
-            e.target.value = '';
-            if (!file) return;
-            setBusy(true);
-            setError(null);
-            try {
-              onChange(await uploadFile(file));
-            } catch (err) {
-              setError(err instanceof Error ? err.message : 'Upload failed.');
-            } finally {
-              setBusy(false);
-            }
-          }}
-        />
-      </div>
-    </div>
-  );
-}
-
-function Markdown({ label, value, onChange, rows = 14 }: { label: string; value: string; onChange: (v: string) => void; rows?: number }) {
-  const [preview, setPreview] = useState(false);
-  const html = useMemo(() => (preview ? renderMarkdown(value).html : ''), [preview, value]);
-  return (
-    <div className="adm-field">
-      <span className="adm-md-head">
-        {label}
-        <button type="button" className="adm-link" onClick={() => setPreview(!preview)}>
-          <Eye size={14} /> {preview ? 'Edit' : 'Preview'}
-        </button>
-      </span>
-      {preview ? (
-        <div className="adm-md-preview prose" dangerouslySetInnerHTML={{ __html: html }} />
-      ) : (
-        <textarea className="mono" rows={rows} value={value} onChange={(e) => onChange(e.target.value)} />
-      )}
-      <small>
-        Markdown: <code>## Heading</code>, <code>**bold**</code>, <code>[link](https://…)</code>, <code>- list</code>, <code>![alt](image-url)</code>
-      </small>
-    </div>
-  );
-}
-
-/** Up / down / delete buttons for a list item. */
-function ItemTools({ index, count, onMove, onRemove }: { index: number; count: number; onMove: (to: number) => void; onRemove: () => void }) {
-  return (
-    <div className="adm-item-tools">
-      <button type="button" onClick={() => onMove(index - 1)} disabled={index === 0} aria-label="Move up"><ArrowUp size={15} /></button>
-      <button type="button" onClick={() => onMove(index + 1)} disabled={index === count - 1} aria-label="Move down"><ArrowDown size={15} /></button>
-      <button type="button" className="danger" onClick={onRemove} aria-label="Delete"><Trash2 size={15} /></button>
-    </div>
-  );
-}
-
-function move<T>(list: T[], from: number, to: number) {
-  if (to < 0 || to >= list.length) return list;
-  const next = [...list];
-  const [item] = next.splice(from, 1);
-  next.splice(to, 0, item);
-  return next;
-}
-
-function Panel({ title, subtitle, action, children }: { title: string; subtitle?: string; action?: ReactNode; children: ReactNode }) {
-  return (
-    <section className="adm-panel">
-      <header>
-        <div>
-          <h2>{title}</h2>
-          {subtitle && <p>{subtitle}</p>}
-        </div>
-        {action}
-      </header>
-      {children}
-    </section>
-  );
-}
 
 // ------------------------------------------------------------------ sections
 
@@ -635,21 +467,20 @@ function SiteTab({ c, set }: { c: SiteContent; set: (fn: (c: SiteContent) => Sit
 }
 
 function ImagesTab() {
-  const [images, setImages] = useState<{ url: string; size: number }[] | null>(null);
+  const [images, setImages] = useState<LibraryImage[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const load = useCallback(() => {
-    fetch('/api/admin/images', { cache: 'no-store' })
-      .then((r) => r.json())
-      .then((d: { images?: { url: string; size: number }[] }) => setImages(d.images ?? []))
-      .catch(() => setImages([]));
+    fetchImages()
+      .then(setImages)
+      .catch((e: Error) => setMsg(e.message));
   }, []);
   useEffect(load, [load]);
   return (
     <Panel
       title="Images"
-      subtitle="Everything you uploaded. Copy a link to use an image anywhere, including in docs."
+      subtitle="Everything you uploaded. Big photos are made smaller automatically. Copy a link to use an image anywhere, including in docs."
       action={
         <>
           <button className="adm-btn" disabled={busy} onClick={() => input.current?.click()}>
@@ -681,14 +512,14 @@ function ImagesTab() {
     >
       {msg && <div className="adm-alert error">{msg}</div>}
       {images === null ? (
-        <p className="adm-muted">Loading…</p>
+        !msg && <p className="adm-muted">Loading…</p>
       ) : images.length === 0 ? (
         <p className="adm-muted">No images uploaded yet.</p>
       ) : (
         <div className="adm-gallery">
           {images.map((im) => (
             <figure key={im.url}>
-              <img src={im.url} alt="" />
+              <img src={im.url} alt={im.name} loading="lazy" />
               <figcaption>
                 <button
                   className="adm-link"
@@ -699,7 +530,19 @@ function ImagesTab() {
                 >
                   Copy link
                 </button>
-                {im.size > 0 && <small>{Math.round(im.size / 1024)} KB</small>}
+                <small>{Math.round(im.size / 1024)} KB</small>
+                <button
+                  className="adm-link danger"
+                  aria-label={`Delete ${im.name}`}
+                  onClick={async () => {
+                    if (!confirm('Delete this image for good?')) return;
+                    const res = await fetch('/api/admin/images', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: im.url }) });
+                    setMsg(res.ok ? null : (((await res.json().catch(() => ({}))) as { error?: string }).error ?? 'Could not delete the image.'));
+                    load();
+                  }}
+                >
+                  <Trash2 size={14} />
+                </button>
               </figcaption>
             </figure>
           ))}
@@ -709,21 +552,26 @@ function ImagesTab() {
   );
 }
 
-type Msg = { id: string; at: number; name: string; email: string; topic: string; message: string; ref: string };
+type Msg = { id: string; at: number; name: string; email: string; topic: string; message: string };
 
 function MessagesTab() {
   const [msgs, setMsgs] = useState<Msg[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const load = useCallback(() => {
     fetch('/api/admin/messages', { cache: 'no-store' })
       .then((r) => r.json())
-      .then((d: { messages?: Msg[] }) => setMsgs(d.messages ?? []))
-      .catch(() => setMsgs([]));
+      .then((d: { messages?: Msg[]; error?: string }) => {
+        setError(d.messages ? null : (d.error ?? 'Could not load the messages.'));
+        if (d.messages) setMsgs(d.messages);
+      })
+      .catch(() => setError('Could not load the messages.'));
   }, []);
   useEffect(load, [load]);
   return (
     <Panel title="Messages" subtitle="Sent from the contact form at raneddie.com/contact." action={<button className="adm-btn" onClick={load}>Refresh</button>}>
+      {error && <div className="adm-alert error">{error}</div>}
       {msgs === null ? (
-        <p className="adm-muted">Loading…</p>
+        !error && <p className="adm-muted">Loading…</p>
       ) : msgs.length === 0 ? (
         <p className="adm-muted">No messages yet.</p>
       ) : (
@@ -740,7 +588,7 @@ function MessagesTab() {
                 className="adm-btn small"
                 onClick={async () => {
                   if (!confirm('Delete this message?')) return;
-                  await fetch('/api/admin/messages', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: m.ref }) });
+                  await fetch('/api/admin/messages', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: m.id }) });
                   load();
                 }}
               >
@@ -754,20 +602,25 @@ function MessagesTab() {
   );
 }
 
-function HistoryTab({ onRestored }: { onRestored: (c: SiteContent) => void }) {
+function HistoryTab({ onRestored }: { onRestored: (c: SiteContent, version: string) => void }) {
   const [versions, setVersions] = useState<{ id: string; savedAt: number }[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const load = useCallback(() => {
     fetch('/api/admin/history', { cache: 'no-store' })
       .then((r) => r.json())
-      .then((d: { versions?: { id: string; savedAt: number }[] }) => setVersions(d.versions ?? []))
-      .catch(() => setVersions([]));
+      .then((d: { versions?: { id: string; savedAt: number }[]; error?: string }) => {
+        setError(d.versions ? null : (d.error ?? 'Could not load the history.'));
+        if (d.versions) setVersions(d.versions);
+      })
+      .catch(() => setError('Could not load the history.'));
   }, []);
   useEffect(load, [load]);
   return (
-    <Panel title="History" subtitle="Every time you publish, a copy is kept (the last 40). Restoring publishes that version again.">
+    <Panel title="History" subtitle="Every time you publish, a copy is kept (the last 200). Restoring publishes that version again.">
+      {error && <div className="adm-alert error">{error}</div>}
       {versions === null ? (
-        <p className="adm-muted">Loading…</p>
+        !error && <p className="adm-muted">Loading…</p>
       ) : versions.length === 0 ? (
         <p className="adm-muted">Nothing published from the Studio yet — the site shows its original content.</p>
       ) : (
@@ -786,10 +639,10 @@ function HistoryTab({ onRestored }: { onRestored: (c: SiteContent) => void }) {
                     if (!confirm('Publish this older version? Your current content stays in History.')) return;
                     setBusy(v.id);
                     const res = await fetch('/api/admin/restore', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: v.id }) });
-                    const data = (await res.json().catch(() => ({}))) as { content?: SiteContent; error?: string };
+                    const data = (await res.json().catch(() => ({}))) as { content?: SiteContent; version?: string; error?: string };
                     setBusy(null);
-                    if (data.content) {
-                      onRestored(data.content);
+                    if (data.content && data.version) {
+                      onRestored(data.content, data.version);
                       load();
                     } else alert(data.error ?? 'Restore failed.');
                   }}
@@ -807,8 +660,21 @@ function HistoryTab({ onRestored }: { onRestored: (c: SiteContent) => void }) {
 
 // ------------------------------------------------------------------ app shell
 
-export default function AdminApp({ initial, storageReady }: { initial: SiteContent; storageReady: boolean }) {
-  const [tab, setTab] = useState<Tab>('home');
+/** Unpublished work is kept in this browser, so closing the tab never loses it. */
+const DRAFT_KEY = 're-studio-draft';
+type Draft = { at: number; version: string; content: SiteContent };
+function storeDraft(version: string, content: SiteContent) {
+  try {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({ at: Date.now(), version, content } satisfies Draft));
+  } catch {
+    // Browser storage is full or blocked: publishing still works.
+  }
+}
+
+export default function AdminApp({ initial, initialVersion, storageReady }: { initial: SiteContent; initialVersion: string; storageReady: boolean }) {
+  const [tab, setTab] = useState<Tab>('overview');
+  const [version, setVersion] = useState(initialVersion);
+  const [draft, setDraft] = useState<Draft | null>(null);
   const [content, setContent] = useState(initial);
   const [saved, setSaved] = useState(JSON.stringify(initial));
   const [busy, setBusy] = useState(false);
@@ -817,23 +683,62 @@ export default function AdminApp({ initial, storageReady }: { initial: SiteConte
 
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
-      if (dirty) e.preventDefault();
+      if (!dirty) return;
+      if (!draft) storeDraft(version, content);
+      e.preventDefault();
     };
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty]);
+  }, [dirty, draft, version, content]);
+
+  useEffect(() => {
+    try {
+      const d = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? 'null') as Draft | null;
+      if (d?.content && JSON.stringify(d.content) !== JSON.stringify(initial)) setDraft(d);
+    } catch {}
+  }, [initial]);
+  useEffect(() => {
+    // While an older draft is waiting for an answer, leave it alone.
+    if (draft) return;
+    const t = setTimeout(() => {
+      if (dirty) storeDraft(version, content);
+      else localStorage.removeItem(DRAFT_KEY);
+    }, 800);
+    return () => clearTimeout(t);
+  }, [content, dirty, version, draft]);
+
+  const adopt = (c: SiteContent, v: string, text: string) => {
+    setContent(c);
+    setSaved(JSON.stringify(c));
+    setVersion(v);
+    setDraft(null);
+    setNotice({ tone: 'ok', text });
+  };
+
+  const save = useRef(() => {});
+  save.current = () => {
+    if (dirty && !busy && storageReady) publish();
+  };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        save.current();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   async function publish() {
     setBusy(true);
     setNotice(null);
     try {
-      const res = await fetch('/api/admin/content', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(content) });
-      const data = (await res.json().catch(() => ({}))) as { content?: SiteContent; error?: string };
+      const res = await fetch('/api/admin/content', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Base-Version': version }, body: JSON.stringify(content) });
+      const data = (await res.json().catch(() => ({}))) as { content?: SiteContent; version?: string; error?: string };
       if (res.status === 401) return window.location.reload();
-      if (!res.ok || !data.content) throw new Error(data.error ?? 'Save failed.');
-      setContent(data.content);
-      setSaved(JSON.stringify(data.content));
-      setNotice({ tone: 'ok', text: 'Published. The live site updates within a few seconds.' });
+      if (!res.ok || !data.content || !data.version) throw new Error(data.error ?? 'Save failed.');
+      adopt(data.content, data.version, 'Published. The live site updates within a few seconds.');
     } catch (err) {
       setNotice({ tone: 'error', text: err instanceof Error ? err.message : 'Save failed.' });
     } finally {
@@ -845,7 +750,7 @@ export default function AdminApp({ initial, storageReady }: { initial: SiteConte
     <div className="adm">
       <aside className="adm-nav">
         <div className="adm-brand">
-          <div className="adm-mark">R</div>
+          <img src="/images/raneddie-mark.png" alt="" width={40} height={31} />
           <div>
             <b>RanEddie Studio</b>
             <small>Website editor</small>
@@ -853,9 +758,12 @@ export default function AdminApp({ initial, storageReady }: { initial: SiteConte
         </div>
         <nav>
           {TABS.map((t) => (
-            <button key={t.id} className={t.id === tab ? 'active' : ''} onClick={() => setTab(t.id)}>
-              {t.icon} {t.label}
-            </button>
+            <Fragment key={t.id}>
+              {t.group && <span className="adm-nav-group">{t.group}</span>}
+              <button className={t.id === tab ? 'active' : ''} aria-current={t.id === tab ? 'page' : undefined} onClick={() => setTab(t.id)}>
+                {t.icon} {t.label}
+              </button>
+            </Fragment>
           ))}
         </nav>
         <div className="adm-nav-foot">
@@ -884,16 +792,25 @@ export default function AdminApp({ initial, storageReady }: { initial: SiteConte
                 Discard
               </button>
             )}
-            <button className="adm-btn primary" onClick={publish} disabled={busy || !dirty || !storageReady}>
+            <button className="adm-btn primary" onClick={publish} disabled={busy || !dirty || !storageReady} title="Ctrl + S">
               <Save size={15} /> {busy ? 'Publishing…' : 'Publish'}
             </button>
           </div>
         </header>
         {!storageReady && (
-          <div className="adm-alert error">Storage isn&apos;t connected yet (Vercel Blob). You can look around, but publishing is disabled.</div>
+          <div className="adm-alert error">The database isn&apos;t connected yet. In Vercel open this project → Storage → Create Database → Neon, connect it, then redeploy. Until then you can look around, but publishing and uploading are off.</div>
+        )}
+        {draft && (
+          <div className="adm-alert info">
+            <span>You have unpublished work from {new Date(draft.at).toLocaleString()}.{draft.version !== version && ' The site was published again since then; restoring this will replace those newer changes when you publish.'}</span>
+            <button className="adm-btn small" onClick={() => { setContent(draft.content); setDraft(null); }}>Restore it</button>
+            <button className="adm-btn small ghost" onClick={() => { localStorage.removeItem(DRAFT_KEY); setDraft(null); }}>Delete it</button>
+          </div>
         )}
         {notice && <div className={`adm-alert ${notice.tone === 'ok' ? 'ok' : 'error'}`}>{notice.text}</div>}
 
+        {tab === 'overview' && <OverviewTab c={content} dirty={dirty} open={setTab} onImported={(c, v) => adopt(c, v, 'The old content was copied and published.')} />}
+        {tab === 'games' && <GamesTab c={content} set={setContent} />}
         {tab === 'home' && <HomeTab c={content} set={setContent} />}
         {tab === 'products' && <ProductsTab c={content} set={setContent} />}
         {tab === 'lab' && <LabTab c={content} set={setContent} />}
@@ -904,11 +821,7 @@ export default function AdminApp({ initial, storageReady }: { initial: SiteConte
         {tab === 'messages' && <MessagesTab />}
         {tab === 'history' && (
           <HistoryTab
-            onRestored={(c) => {
-              setContent(c);
-              setSaved(JSON.stringify(c));
-              setNotice({ tone: 'ok', text: 'Older version restored and published.' });
-            }}
+            onRestored={(c, v) => adopt(c, v, 'Older version restored and published.')}
           />
         )}
       </div>

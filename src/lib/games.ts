@@ -1,6 +1,6 @@
-import { PLAY_URL } from '@/lib/content';
+import { PLAY_URL, normalizeHref } from './links';
 
-/** RanEddie Games Studio catalogue. Media files live in /public/games/<slug>/. */
+/** RanEddie Games Studio: the built-in catalogue (media in /public/games/<slug>/). Edited in Studio → Games. */
 export type GameShot = { src: string; alt: string; portrait?: boolean };
 export type Game = {
   slug: string;
@@ -30,52 +30,9 @@ export type Game = {
   warning?: string;
 };
 
-const DEV = 'RanEddie Games Studio';
 const m = (slug: string, file: string) => `/games/${slug}/${file}`;
 
-export const GAMES: Game[] = [
-  {
-    slug: 'bidibe',
-    name: 'BIDIBE: Chapter 1',
-    status: 'released',
-    accent: '#ffb52e',
-    tagline: 'One night. Fix the lights. Don’t let him hear you.',
-    summary:
-      'A first-person horror game set in an abandoned amusement park. You used to work here. Tonight you are back to repair the lights, and Mr. Ticket still has not gone home.',
-    genre: 'First-person horror',
-    tags: ['Horror', 'First-person', 'Story-rich', 'Puzzles', 'Stealth', 'Single-player'],
-    platform: 'Windows 10 / 11',
-    version: '1.1.1',
-    hero: m('bidibe', 'hero.jpg'),
-    cap: m('bidibe', 'cap.jpg'),
-    video: { src: m('bidibe', 'trailer.mp4'), poster: m('bidibe', 'hero.jpg'), label: 'Teaser' },
-    shots: [
-      { src: m('bidibe', 'hero.jpg'), alt: 'Mr. Ticket waving under the BIDIBE sign in the park lobby' },
-      { src: m('bidibe', 'face.jpg'), alt: 'Mr. Ticket up close, smiling with a mouth full of teeth' },
-      { src: m('bidibe', 'tunnel.jpg'), alt: 'Mr. Ticket standing in a flooded service tunnel' },
-      { src: m('bidibe', 'party.jpg'), alt: 'The abandoned party room with torn striped tablecloths' },
-      { src: m('bidibe', 'arcade.jpg'), alt: 'Rows of old arcade machines under purple light' },
-      { src: m('bidibe', 'tanks.jpg'), alt: 'Glowing green tanks in a corridor under the park' },
-    ],
-    about: [
-      'Bidibe was the happiest park in town until the night of the fire. Years later its owner, Walter, calls you with a simple job: one night, some lights, some wires, very good money.',
-      'Armed with a flashlight and a handful of batteries, you restore power wing by wing: the lobby, the arcade, the party room, the ghost train and the tunnels nobody talks about. Listen carefully. If you can hear him, he can probably hear you.',
-    ],
-    features: [
-      { title: '30 missions', text: 'Repair, search, sneak and run your way through the whole park.' },
-      { title: 'Mr. Ticket', text: 'The park mascot never stopped working. Hide, hold your breath and pick your moment.' },
-      { title: 'Hands-on puzzles', text: 'Fuses, valves, breakers and safes, usually with someone behind you.' },
-      { title: 'A voiced story', text: 'Phone calls, tapes and memories slowly explain what happened here.' },
-    ],
-    facts: [
-      { label: 'System', value: 'Windows 10 or 11, 64-bit' },
-      { label: 'Download size', value: 'About 750 MB' },
-      { label: 'Players', value: 'Single-player' },
-    ],
-    storeNote: 'Public download link coming to this page',
-    mediaNote: 'Images and teaser are rendered from the game’s own 3D scenes and characters, with sound from the game.',
-    warning: 'Horror game: contains jump scares, blood and disturbing scenes. Not suitable for young children.',
-  },
+export const DEFAULT_GAMES: Game[] = [
   {
     slug: 'snake-brawl',
     name: 'Snake Brawl',
@@ -150,6 +107,48 @@ export const GAMES: Game[] = [
     facts: [{ label: 'Players', value: 'Single-player' }],
     storeNote: 'Store link coming to this page',
     mediaNote: 'Trailer made from real game screens.',
+  },
+  {
+    slug: 'bidibe',
+    name: 'BIDIBE: Chapter 1',
+    status: 'released',
+    accent: '#ffb52e',
+    tagline: 'One night. Fix the lights. Don’t let him hear you.',
+    summary:
+      'A first-person horror game set in an abandoned amusement park. You used to work here. Tonight you are back to repair the lights, and Mr. Ticket still has not gone home.',
+    genre: 'First-person horror',
+    tags: ['Horror', 'First-person', 'Story-rich', 'Puzzles', 'Stealth', 'Single-player'],
+    platform: 'Windows 10 / 11',
+    version: '1.1.1',
+    hero: m('bidibe', 'hero.jpg'),
+    cap: m('bidibe', 'cap.jpg'),
+    video: { src: m('bidibe', 'trailer.mp4'), poster: m('bidibe', 'hero.jpg'), label: 'Teaser' },
+    shots: [
+      { src: m('bidibe', 'hero.jpg'), alt: 'Mr. Ticket waving under the BIDIBE sign in the park lobby' },
+      { src: m('bidibe', 'face.jpg'), alt: 'Mr. Ticket up close, smiling with a mouth full of teeth' },
+      { src: m('bidibe', 'tunnel.jpg'), alt: 'Mr. Ticket standing in a flooded service tunnel' },
+      { src: m('bidibe', 'party.jpg'), alt: 'The abandoned party room with torn striped tablecloths' },
+      { src: m('bidibe', 'arcade.jpg'), alt: 'Rows of old arcade machines under purple light' },
+      { src: m('bidibe', 'tanks.jpg'), alt: 'Glowing green tanks in a corridor under the park' },
+    ],
+    about: [
+      'Bidibe was the happiest park in town until the night of the fire. Years later its owner, Walter, calls you with a simple job: one night, some lights, some wires, very good money.',
+      'Armed with a flashlight and a handful of batteries, you restore power wing by wing: the lobby, the arcade, the party room, the ghost train and the tunnels nobody talks about. Listen carefully. If you can hear him, he can probably hear you.',
+    ],
+    features: [
+      { title: '30 missions', text: 'Repair, search, sneak and run your way through the whole park.' },
+      { title: 'Mr. Ticket', text: 'The park mascot never stopped working. Hide, hold your breath and pick your moment.' },
+      { title: 'Hands-on puzzles', text: 'Fuses, valves, breakers and safes, usually with someone behind you.' },
+      { title: 'A voiced story', text: 'Phone calls, tapes and memories slowly explain what happened here.' },
+    ],
+    facts: [
+      { label: 'System', value: 'Windows 10 or 11, 64-bit' },
+      { label: 'Download size', value: 'About 750 MB' },
+      { label: 'Players', value: 'Single-player' },
+    ],
+    storeNote: 'Public download link coming to this page',
+    mediaNote: 'Images and teaser are rendered from the game’s own 3D scenes and characters, with sound from the game.',
+    warning: 'Horror game: contains jump scares, blood and disturbing scenes. Not suitable for young children.',
   },
   {
     slug: 'stick-man-life',
@@ -233,7 +232,26 @@ export const GAMES: Game[] = [
   },
 ];
 
-export const RELEASED = GAMES.filter((g) => g.status === 'released');
-export const COMING_SOON = GAMES.filter((g) => g.status === 'coming-soon');
-export const getGame = (slug: string) => GAMES.find((g) => g.slug === slug);
-export const GAMES_DEVELOPER = DEV;
+export const GAMES_DEVELOPER = 'RanEddie Games Studio';
+
+const EMPTY: Game = { slug: '', name: '', status: 'coming-soon', accent: '#52aaff', tagline: '', summary: '', genre: '', tags: [], platform: '', hero: '', cap: '', shots: [], about: [], features: [], facts: [] };
+export const newGame = (n: number): Game => ({ ...EMPTY, slug: `new-game-${n}`, name: 'New game', platform: 'To be announced' });
+
+/** Fills anything missing in a saved game, so older saves keep working. */
+export function withGameDefaults(g: Partial<Game>): Game {
+  const list = <T>(v: T[] | undefined) => (Array.isArray(v) ? v : []);
+  const text = (v: string[] | undefined) => list(v).map((x) => String(x).trim()).filter(Boolean);
+  const href = normalizeHref(g.store?.href);
+  return {
+    ...EMPTY,
+    ...g,
+    accent: /^#[0-9a-f]{6}$/i.test(g.accent ?? '') ? g.accent! : EMPTY.accent,
+    tags: text(g.tags),
+    about: text(g.about),
+    shots: list(g.shots).filter((s) => s?.src),
+    features: list(g.features).filter((f) => f?.title || f?.text),
+    facts: list(g.facts).filter((f) => f?.label || f?.value),
+    store: href ? { label: g.store?.label || 'Download', href } : undefined,
+    video: g.video?.src ? { ...g.video, poster: g.video.poster || g.hero || '' } : undefined,
+  };
+}
