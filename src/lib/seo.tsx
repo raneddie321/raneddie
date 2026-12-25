@@ -49,7 +49,7 @@ export function organizationLd(contactEmail: string, description: string) {
           { '@type': 'Brand', name: 'Fizz', url: 'https://fizz.raneddie.com' },
           { '@type': 'Brand', '@id': 'https://pandband.raneddie.com/#brand', name: 'PandBand', url: 'https://pandband.raneddie.com' },
           { '@type': 'Brand', name: 'RanEddie ID', url: 'https://id.raneddie.com' },
-          { '@type': 'Brand', name: 'Floppy' },
+          { '@type': 'Brand', name: 'Floppy', url: `${SITE}/floppy` },
           { '@type': 'Brand', name: 'Snake Brawl', url: `${SITE}/snake-brawl` },
         ],
         subOrganization: { '@id': 'https://pandband.raneddie.com/#brand' },
@@ -75,7 +75,7 @@ export function organizationLd(contactEmail: string, description: string) {
 }
 
 const APP_CATEGORY: Record<string, string> = {
-  BROWSER: 'BrowserApplication', GAME: 'GameApplication', GAMES: 'GameApplication', PRODUCTIVITY: 'BusinessApplication',
+  AI: 'BusinessApplication', GAME: 'GameApplication', GAMES: 'GameApplication', PRODUCTIVITY: 'BusinessApplication',
   VIDEO: 'MultimediaApplication', CLOUD: 'UtilitiesApplication', EMAIL: 'CommunicationApplication', DEVELOPERS: 'DeveloperApplication',
   SECURITY: 'SecurityApplication', FINANCE: 'FinanceApplication',
 };

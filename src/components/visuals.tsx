@@ -5,22 +5,22 @@ import type { Visual } from '@/lib/content';
 
 export function FizzArt() {
   return (
-    <div className="m365-art" aria-label="Fizz browser concept">
+    <div className="m365-art" aria-label="Fizz concept">
       <div className="app-tile tile-a"><span>f.</span></div>
       <div className="app-tile tile-b"><Globe2 /></div>
       <div className="app-tile tile-c"><Sparkles /></div>
       <div className="app-tile tile-d"><Layers3 /></div>
       <div className="browser-window">
-        <div className="browser-top"><i /><i /><i /><span>fizz browser</span></div>
+        <div className="browser-top"><i /><i /><i /><span>fizz</span></div>
         <div className="browser-main">
           <div className="fizz-symbol">f.</div>
           <b>fizz<span>.</span></b>
-          <small>Explore more. Get more back.</small>
-          <div className="browser-search">⌕ &nbsp; Search the web</div>
+          <small>Think bigger. Make it with Fizz.</small>
+          <div className="browser-search">✦ &nbsp; Ask Fizz anything</div>
           <div className="browser-dock">
-            <span>✦<small>Discover</small></span>
-            <span>◉<small>Rewards</small></span>
-            <span>⌁<small>Private</small></span>
+            <span>✦<small>Chat</small></span>
+            <span>◉<small>Build</small></span>
+            <span>⌁<small>Create</small></span>
           </div>
         </div>
       </div>
@@ -53,7 +53,7 @@ export function CardVisual({ visual, image, alt }: { visual: Visual; image: stri
     return (
       <div className="mini-browser">
         <div className="mini-bar"><i /><i /><i /></div>
-        <div className="mini-fizz">f<span>.</span><small>Search the web</small></div>
+        <div className="mini-fizz">f<span>.</span><small>Ask anything</small></div>
       </div>
     );
   return (

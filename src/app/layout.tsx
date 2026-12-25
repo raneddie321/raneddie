@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
     authors: [{ name: 'RanEddie', url: 'https://raneddie.com' }],
     creator: 'RanEddie',
     publisher: 'RanEddie',
-    keywords: ['RanEddie', 'רנאדי', 'RanEddie ID', 'Fizz Browser', 'Snake Brawl', 'technology company', 'apps', 'games', 'devices', 'cloud'],
+    keywords: ['RanEddie', 'רנאדי', 'RanEddie ID', 'Fizz', 'Fizz DEV', 'Snake Brawl', 'PandBand', 'Floppy', 'technology company', 'AI', 'games'],
     category: 'technology',
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 } },
     manifest: '/manifest.webmanifest',
