@@ -193,7 +193,7 @@
 
 /* ---------- Footer ---------- */
 footer.site-footer { display:block; padding:56px clamp(22px,6vw,110px) 26px; }
-.footer-top { display:grid; grid-template-columns:1.6fr repeat(4,1fr); gap:32px; max-width:1240px; margin:auto; }
+.footer-top { display:grid; grid-template-columns:1.6fr repeat(5,1fr); gap:32px; max-width:1240px; margin:auto; }
 .footer-about p { margin:14px 0 0; color:var(--muted); font-size:13px; line-height:1.7; max-width:320px; }
 .footer-col { display:grid; align-content:start; gap:10px; font-size:13px; }
 .footer-col b { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink); margin-bottom:4px; }

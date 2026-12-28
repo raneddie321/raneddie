@@ -5,6 +5,7 @@ import { getContent } from '@/lib/content-store';
 import { renderMarkdown } from '@/lib/markdown';
 import { allDocs } from '@/lib/docs';
 import { JsonLd, pageMeta, productLd } from '@/lib/seo';
+import { PRODUCT_SEO } from '@/lib/seo-copy';
 import { slugify } from '@/lib/content';
 import { SiteFooter, SiteHeader } from '@/components/site-chrome';
 import { CardVisual, HeroVisual } from '@/components/visuals';
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = (await getContent()).products.find((p) => p.slug === slug);
   if (!product) return {};
-  return pageMeta({ title: `${product.name}: ${product.tagline}`, description: product.summary, path: `/${product.slug}`, image: `/${product.slug}/opengraph-image` });
+  return pageMeta({ title: PRODUCT_SEO[slug]?.title ?? `${product.name}: ${product.tagline}`, description: PRODUCT_SEO[slug]?.description ?? (product.status === 'coming-soon' ? `Coming soon: ${product.summary}` : product.summary), path: `/${product.slug}`, image: `/${product.slug}/opengraph-image` });
 }
 
 export default async function ProductPage({ params }: Props) {

@@ -111,8 +111,12 @@ export function SiteFooter({ content }: { content: SiteContent }) {
         <div className="footer-col">
           <b>Products</b>
           {available.map((p) => <a key={p.slug} href={`/${p.slug}`}>{p.name}</a>)}
-          <a href="/games">RanEddie Games</a>
           <a href="/#products">All products</a>
+        </div>
+        <div className="footer-col">
+          <b>Games</b>
+          {content.games.filter((g) => g.status === 'released').map((g) => <a key={g.slug} href={`/games/${g.slug}`}>{g.name}</a>)}
+          <a href="/games">All games</a>
         </div>
         {others.length > 0 && (
           <div className="footer-col">

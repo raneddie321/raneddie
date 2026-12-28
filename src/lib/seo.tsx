@@ -4,7 +4,9 @@
  */
 import type { Metadata } from 'next';
 import type { Product, DocPage } from './content';
+import type { Game } from './games';
 import { absolute } from './links';
+import { TRAILERS, type Faq } from './seo-copy';
 
 export const SITE = 'https://raneddie.com';
 export const SAME_AS: string[] = [
@@ -51,6 +53,7 @@ export function organizationLd(contactEmail: string, description: string) {
           { '@type': 'Brand', name: 'RanEddie ID', url: 'https://id.raneddie.com' },
           { '@type': 'Brand', name: 'Floppy', url: `${SITE}/floppy` },
           { '@type': 'Brand', name: 'Snake Brawl', url: `${SITE}/snake-brawl` },
+          { '@type': 'Brand', name: 'BIDIBE', url: `${SITE}/games/bidibe` },
         ],
         subOrganization: { '@id': 'https://pandband.raneddie.com/#brand' },
         slogan: 'One Company. Multiple Industries. Unlimited Possibilities.',
@@ -126,8 +129,47 @@ export function docLd(d: DocPage, sectionSlug: string) {
 
 const TWITTER = '@RanEddiegk';
 
+/** Shortens text to what search results show, cutting at a sentence or word. */
+export function clip(text: string, max = 160) {
+  const t = text.replace(/\s+/g, ' ').trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max);
+  const sentence = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! '));
+  if (sentence >= 90) return cut.slice(0, sentence + 1);
+  return `${t.slice(0, max - 1).replace(/\s+\S*$/, '').replace(/[\s,;:–—-]+$/, '')}…`;
+}
+
+/** Markdown as one line of plain text, without headings. */
+const plain = (md: string) =>
+  md
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/^#{1,6} .*$/gm, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/^\s*(?:[-*]|\d+\.)\s+(.*?)\s*$/gm, (_, item: string) => (/[.!?:]$/.test(item) ? item : `${item}.`))
+    .replace(/[*_`>|]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** A docs page's own description, filled up with the start of its text when it is too short to say much. */
+export function docDescription(d: DocPage) {
+  let own = d.description.trim();
+  // The overview shares its first sentence with the product page: say that this one is the help page.
+  if (d.slug.endsWith('-overview')) own = `${d.section} help and guides. ${own}`;
+  if (own.length >= 110) return clip(own);
+  const body = plain(d.body);
+  // "In Lu: do this." is usually followed by "With Lu you can do this." Say it once.
+  const action = own.match(/^In [^:]+: (.+?)\.?$/)?.[1];
+  if (action && body.slice(0, 200).includes(action)) own = '';
+  const rest = own && body.startsWith(own) ? body.slice(own.length).trim() : body;
+  return clip([own && !/[.!?…]$/.test(own) ? `${own}.` : own, rest].filter(Boolean).join(' ')) || `${d.title}: help from RanEddie Docs.`;
+}
+
 /** Title, description, canonical URL, Open Graph and Twitter card for one page. */
 export function pageMeta({ title, description, path, type = 'website', absoluteTitle = false, image = '/opengraph-image' }: { title: string; description: string; path: string; type?: 'website' | 'article'; absoluteTitle?: boolean; image?: string }): Metadata {
+  description = clip(description);
+  // Don't repeat the brand when the title already has it.
+  absoluteTitle ||= /raneddie/i.test(title);
   const img = { url: absolute(image), width: 1200, height: 630, alt: title };
   const fullTitle = absoluteTitle ? title : `${title} | RanEddie`;
   return {
@@ -149,6 +191,50 @@ export function faqLd(d: DocPage) {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
     mainEntity: qa.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+  };
+}
+
+/** Game page: the game, its trailer, breadcrumbs and questions. */
+export function gameLd(g: Game, description: string, faq: Faq[] = []) {
+  const url = `${SITE}/games/${g.slug}`;
+  const org = { '@id': `${SITE}/#organization` };
+  const images = [...new Set([g.hero, g.cap, ...g.shots.map((s) => s.src)].filter(Boolean))].map(absolute);
+  const facts = g.video && TRAILERS[g.video.src];
+  const video = g.video && facts
+    ? { '@type': 'VideoObject', '@id': `${url}#trailer`, name: `${g.name} – ${g.video.label}`, description, thumbnailUrl: [absolute(g.video.poster)], contentUrl: absolute(g.video.src), uploadDate: facts.uploaded, duration: `PT${facts.seconds}S`, publisher: org }
+    : null;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'VideoGame',
+        '@id': `${url}#game`,
+        name: g.name,
+        url,
+        description: g.summary,
+        ...(images.length ? { image: images } : {}),
+        genre: g.genre,
+        keywords: g.tags.join(', '),
+        inLanguage: 'en',
+        ...(g.status === 'released' ? { gamePlatform: g.platform, operatingSystem: g.platform, applicationCategory: 'GameApplication' } : { creativeWorkStatus: 'In development' }),
+        ...(g.version ? { softwareVersion: g.version } : {}),
+        ...(g.tags.includes('Single-player') ? { playMode: 'https://schema.org/SinglePlayer' } : {}),
+        ...(g.store ? { sameAs: g.store.href } : {}),
+        ...(video ? { trailer: { '@id': video['@id'] } } : {}),
+        author: org,
+        publisher: org,
+      },
+      ...(video ? [video] : []),
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE },
+          { '@type': 'ListItem', position: 2, name: 'Games', item: `${SITE}/games` },
+          { '@type': 'ListItem', position: 3, name: g.name, item: url },
+        ],
+      },
+      ...(faq.length ? [{ '@type': 'FAQPage', '@id': `${url}#faq`, mainEntity: faq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] : []),
+    ],
   };
 }
 

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getContent } from '@/lib/content-store';
 import { SiteFooter, SiteHeader } from '@/components/site-chrome';
-import { JsonLd, pageMeta, webPageLd } from '@/lib/seo';
+import { clip, JsonLd, pageMeta, webPageLd } from '@/lib/seo';
 import { campaignLive } from '@/lib/campaign';
 import { ShareButtons } from './share-buttons';
 
@@ -9,7 +9,7 @@ export const revalidate = 600;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { campaign } = await getContent();
-  return pageMeta({ title: campaign.title || 'Back RanEddie', description: campaign.lead.slice(0, 160), path: '/support' });
+  return pageMeta({ title: campaign.title || 'Back RanEddie', description: campaign.lead, path: '/support' });
 }
 
 /** The campaign page. Everything on it is edited in Studio → Campaign. */
@@ -20,7 +20,7 @@ export default async function SupportPage() {
   const money = c.money.map((m) => m.trim()).filter(Boolean);
   return (
     <main className="site">
-      <JsonLd data={webPageLd({ name: c.title, description: c.lead.slice(0, 160), path: '/support' })} />
+      <JsonLd data={webPageLd({ name: c.title, description: clip(c.lead), path: '/support' })} />
       <SiteHeader site={content.site} />
       <div className="support-page">
         {c.kicker && <span className="kicker">{c.kicker}</span>}

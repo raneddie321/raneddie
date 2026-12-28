@@ -4,8 +4,8 @@ import { getContent } from '@/lib/content-store';
 import { JsonLd, pageMeta } from '@/lib/seo';
 
 export const metadata = pageMeta({
-  title: 'RanEddie Games Studio',
-  description: 'Games by RanEddie Games Studio: BIDIBE, Snake Brawl and LOCKRING are out now, with Stick Man Life, Backzone, Moonpost and Stormwick on the way.',
+  title: 'RanEddie Games: Horror, Arcade and Action Games',
+  description: 'Play the horror game BIDIBE on Windows, and Snake Brawl and LOCKRING on Android. See trailers, screenshots and upcoming games from RanEddie Games Studio.',
   path: '/games',
   image: '/games/og.jpg',
 });

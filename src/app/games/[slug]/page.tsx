@@ -4,8 +4,8 @@ import { GameCard } from '@/components/games/game-card';
 import { Gallery } from '@/components/games/gallery';
 import { getContent } from '@/lib/content-store';
 import { GAMES_DEVELOPER } from '@/lib/games';
-import { absolute } from '@/lib/links';
-import { JsonLd, pageMeta } from '@/lib/seo';
+import { JsonLd, gameLd, pageMeta } from '@/lib/seo';
+import { GAME_FAQ, GAME_SEO } from '@/lib/seo-copy';
 
 /* eslint-disable @next/next/no-img-element */
 
@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const g = (await getContent()).games.find((x) => x.slug === slug);
   if (!g) return {};
-  return pageMeta({ title: `${g.name} | RanEddie Games`, description: g.summary, path: `/games/${g.slug}`, // Built-in games have a ready-made share picture next to their hero image.
+  return pageMeta({ title: GAME_SEO[slug]?.title ?? `${g.name}: ${g.genre} Game`, description: GAME_SEO[slug]?.description ?? g.summary, path: `/games/${g.slug}`, // Built-in games have a ready-made share picture next to their hero image.
     image: g.hero.replace(/^(\/games\/[^/]+)\/hero\.jpg$/, '$1/og.jpg') || '/games/og.jpg' });
 }
 
@@ -36,30 +36,14 @@ export default async function GamePage({ params }: Props) {
     ...g.facts,
     { label: 'Developer', value: GAMES_DEVELOPER },
   ];
-  const url = `https://raneddie.com/games/${g.slug}`;
+  const faq = GAME_FAQ[g.slug] ?? [];
   return (
     <div className="gs-page" style={{ '--g': g.accent } as React.CSSProperties}>
-      {out && (
-        <JsonLd
-          data={{
-            '@context': 'https://schema.org',
-            '@type': 'VideoGame',
-            name: g.name,
-            url,
-            description: g.summary,
-            image: absolute(g.hero),
-            genre: g.genre,
-            gamePlatform: g.platform,
-            operatingSystem: g.platform,
-            applicationCategory: 'GameApplication',
-            ...(g.version ? { softwareVersion: g.version } : {}),
-            author: { '@type': 'Organization', name: 'RanEddie', url: 'https://raneddie.com' },
-          }}
-        />
-      )}
+      <JsonLd data={gameLd(g, GAME_SEO[g.slug]?.description ?? g.summary, faq)} />
       {g.hero && <div className="gs-page-bg" aria-hidden><img src={g.hero} alt="" /></div>}
       <div className="gs-wrap">
         <header className="gs-title">
+          <nav className="gs-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span>/</span> <a href="/games">Games</a> <span>/</span> <b>{g.name}</b></nav>
           <h1>{g.name}</h1>
           <p>{g.tagline}</p>
         </header>
@@ -95,6 +79,13 @@ export default async function GamePage({ params }: Props) {
           </div>
           <dl>{g.features.map((f) => <div key={f.title}><dt>{f.title}</dt><dd>{f.text}</dd></div>)}</dl>
         </section>
+
+        {faq.length > 0 && (
+          <section className="gs-sec gs-faq">
+            <h2>Questions about {g.name.split(':')[0]}</h2>
+            <dl>{faq.map((f) => <div key={f.q}><dt>{f.q}</dt><dd>{f.a}</dd></div>)}</dl>
+          </section>
+        )}
 
         <section className="gs-sec">
           <h2>More games</h2>

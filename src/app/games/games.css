@@ -123,3 +123,9 @@
 .gs-buy{padding:20px}.gs-btn.big{width:100%;justify-content:center}.gs-sec{scroll-margin-top:190px}.gs-strip button{flex-basis:104px}
 }
 @media(prefers-reduced-motion:reduce){.gs *,.gs *:before{animation:none!important;transition:none!important}}
+.gs-crumbs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;font-size:14px;color:var(--gmut)}
+.gs-crumbs a:hover{color:var(--gink)}
+.gs-crumbs b{color:var(--gink);font-weight:600}
+.gs-faq dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:26px 56px}
+.gs-faq dt{font-weight:700;font-size:19px;letter-spacing:-.015em;margin-bottom:6px}
+.gs-faq dd{margin:0;color:var(--gmut);line-height:1.6;font-size:16px;max-width:62ch}

@@ -28,7 +28,7 @@ export function Gallery({ game }: { game: Game }) {
         <div className="gs-strip">
           {items.map((it, n) => (
             <button key={n} type="button" className={n === i ? 'on' : ''} onClick={() => setI(n)} aria-label={it.video ? `Play ${game.video!.label}` : it.alt} aria-current={n === i}>
-              <img src={it.src} alt="" loading="lazy" />
+              <img src={it.src} alt={it.alt} loading="lazy" />
               {it.video && <Play size={22} fill="currentColor" />}
             </button>
           ))}
