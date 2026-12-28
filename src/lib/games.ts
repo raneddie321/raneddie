@@ -275,8 +275,26 @@ export const GAMES_DEVELOPER = 'RanEddie Games Studio';
 const EMPTY: Game = { slug: '', name: '', status: 'coming-soon', accent: '#52aaff', tagline: '', summary: '', genre: '', tags: [], platform: '', hero: '', cap: '', shots: [], about: [], features: [], facts: [] };
 export const newGame = (n: number): Game => ({ ...EMPTY, slug: `new-game-${n}`, name: 'New game', platform: 'To be announced' });
 
+/**
+ * Content saved in Studio while BIDIBE 1.1.1 was out keeps that version's facts. Bring those up to 1.2.0,
+ * replacing only values nobody has edited since.
+ */
+function updateBidibe(g: Partial<Game>): Partial<Game> {
+  if (g.slug !== 'bidibe' || g.version !== '1.1.1') return g;
+  const now = DEFAULT_GAMES.find((x) => x.slug === 'bidibe')!;
+  const newFeatures = now.features.filter((f) => f.title === '27 missions' || f.title === 'The Ticketer');
+  const saved = Array.isArray(g.features) ? g.features : [];
+  return {
+    ...g,
+    version: now.version,
+    features: saved.flatMap((f) => (f?.title === '30 missions' ? newFeatures : [f])),
+    facts: Array.isArray(g.facts) ? g.facts.map((f) => (f?.value === 'About 750 MB' ? { ...f, value: 'About 830 MB' } : f)) : g.facts,
+  };
+}
+
 /** Fills anything missing in a saved game, so older saves keep working. */
-export function withGameDefaults(g: Partial<Game>): Game {
+export function withGameDefaults(saved: Partial<Game>): Game {
+  const g = updateBidibe(saved);
   const list = <T>(v: T[] | undefined) => (Array.isArray(v) ? v : []);
   const text = (v: string[] | undefined) => list(v).map((x) => String(x).trim()).filter(Boolean);
   const href = normalizeHref(g.store?.href);
